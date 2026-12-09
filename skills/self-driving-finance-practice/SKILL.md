@@ -40,14 +40,13 @@ Before connecting any live bank or payout provider, enforce limits **outside the
 
 ## Setup for a team or client
 
+For initial workspace onboarding, App deployment, bank-side hard cap confirmation, and step-by-step Automation creation, run the guided setup skill **`skills/install-finance/SKILL.md`** first (using its interactive cards in `references/interview-cards.md` and Automation playbook in `references/workflow-setup.md`).
+
+Summary of what `install-finance` configures:
 1. **Create the AP Room** (for example `#vendor-payment`) and add your AP reviewers, designated approvers, the AP Agent, and the Finance Agent. Restrict the Finance Agent's visibility and banking connection exclusively to authorized approvers.
-2. **Deploy both Apps** from `skills/vendor-payments-template-source/` and `skills/creator-payments-template-source/` using Kylon custom Apps:
-   - Set `PAYMENT_APPROVERS_JSON`, `AP_AGENT_ID`, `FINANCE_AGENT_ID`, `AP_REMINDER_USER_ID`, `NEXT_PUBLIC_ENTITY_US_LABEL`, and `NEXT_PUBLIC_ENTITY_INTL_LABEL` on the Vendor Payments App.
-   - Set `PAYMENT_ADMIN_IDS`, `NEXT_PUBLIC_BILL_TO_NAME`, `NEXT_PUBLIC_CREATOR_SUPPORT_EMAIL`, and `LAUNCH_POST_IDS` on the Creator Payments App.
+2. **Deploy both white-label Apps** using `skills/vendor-payments-template-source/SKILL.md` and `skills/creator-payments-template-source/SKILL.md` with empty databases and `NEXT_PUBLIC_BRAND_NAME` set to your company name.
 3. **Install the Room Guideline and Agent Personas** using `references/approval-and-routing.md`. Ensure the AP Agent holds no payment credentials and never executes transfers directly.
-4. **Configure the three Automations** from `code/automations/`:
-   - Fill every `__PLACEHOLDER__` with your workspace, room, and App IDs.
-   - Run each template once with `DRY_RUN = true` (default) and inspect the logs before setting `DRY_RUN = false`.
+4. **Verify bank-side hard payout caps** before connecting any live banking account, then configure the three Automations from `code/automations/` with `DRY_RUN = true` (default) first and inspect logs before enabling live writes.
 5. **Test with synthetic data first** before connecting any live banking webhook or card flow. Never replay live transfers to test an Automation.
 
 ## Operating discipline
