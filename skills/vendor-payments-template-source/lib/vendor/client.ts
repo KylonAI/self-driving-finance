@@ -1,0 +1,1 @@
+export async function readApi<T>(path:string,init?:RequestInit):Promise<T>{const response=await fetch(path,{cache:'no-store',...init});const body=await response.json();if(!response.ok)throw new Error(body.error||'Could not load this page.');return body as T;}

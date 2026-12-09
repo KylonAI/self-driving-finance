@@ -1,0 +1,61 @@
+CREATE TABLE IF NOT EXISTS payment_details (
+  id TEXT PRIMARY KEY,
+  x_handle TEXT NOT NULL,
+  handle_key TEXT NOT NULL,
+  full_name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  phone TEXT NULL,
+  country TEXT NOT NULL,
+  payee_type VARCHAR(20) NOT NULL DEFAULT 'individual' CHECK (payee_type IN ('individual', 'business')),
+  business_name TEXT NULL,
+  address_line1 TEXT NULL,
+  address_line2 TEXT NULL,
+  city TEXT NULL,
+  region TEXT NULL,
+  postal_code TEXT NULL,
+  agreed_fee_usd NUMERIC(12, 2) NULL,
+  payment_method VARCHAR(20) NOT NULL CHECK (payment_method IN ('bank_transfer', 'stripe')),
+  bank_account_holder TEXT NULL,
+  bank_name TEXT NULL,
+  bank_address TEXT NULL,
+  bank_country TEXT NULL,
+  account_currency TEXT NULL,
+  account_number TEXT NULL,
+  swift_bic TEXT NULL,
+  local_code_type VARCHAR(30) NULL,
+  local_code TEXT NULL,
+  account_type VARCHAR(20) NULL,
+  stripe_link_deposit TEXT NULL,
+  stripe_link_final TEXT NULL,
+  stripe_email TEXT NULL,
+  tax_status VARCHAR(30) NULL,
+  notes TEXT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'verified', 'deposit_paid', 'paid_in_full', 'needs_fix', 'superseded')),
+  deposit_paid_on DATE NULL,
+  final_paid_on DATE NULL,
+  internal_notes TEXT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS payment_details_handle_idx ON payment_details (handle_key, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS post_submissions (
+  id TEXT PRIMARY KEY,
+  x_handle TEXT NOT NULL,
+  handle_key TEXT NOT NULL,
+  email TEXT NOT NULL,
+  post_url TEXT NOT NULL,
+  extra_urls TEXT NULL,
+  platform VARCHAR(20) NOT NULL DEFAULT 'x',
+  posted_on DATE NULL,
+  stripe_link_final TEXT NULL,
+  notes TEXT NULL,
+  payment_detail_id TEXT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'verified', 'final_paid', 'needs_fix')),
+  internal_notes TEXT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS post_submissions_handle_idx ON post_submissions (handle_key, created_at DESC);

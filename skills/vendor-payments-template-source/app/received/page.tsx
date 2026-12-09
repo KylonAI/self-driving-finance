@@ -1,0 +1,2 @@
+import {VendorFrame} from "@/components/vendor-frame";
+export default function Page(){return <VendorFrame><div className="receipt"><span className="badge">Pending verification</span><h1>Thank you.</h1><p>After submission, your payment details are held for manual review by the accounts payable team.</p><p className="muted">This page does not show or provide access to your bank details. Submitting the form does not mean a payment has been approved or sent.</p><a href="/vendor">Start a new submission</a></div></VendorFrame>}

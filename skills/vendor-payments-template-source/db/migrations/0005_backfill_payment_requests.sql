@@ -1,0 +1,2 @@
+-- Historical production backfill removed in the open-source template.
+-- Use the test script or /api/payments to seed demo records.
