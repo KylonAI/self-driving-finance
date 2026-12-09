@@ -1,0 +1,183 @@
+[
+  {
+    "event_id": "demo-event-1",
+    "kind": "intake",
+    "payment_id": "vendor-1",
+    "actor": "demo-ap",
+    "entity": "demo-entity",
+    "payee": "sample-studio",
+    "invoice": "vendor-1",
+    "category": "vendor",
+    "rail": "transfer",
+    "amount_minor": 45000,
+    "currency": "USD"
+  },
+  {
+    "event_id": "demo-event-2",
+    "kind": "approve",
+    "payment_id": "vendor-1",
+    "actor": "demo-approver-a"
+  },
+  {
+    "event_id": "demo-event-3",
+    "kind": "simulate_transfer",
+    "payment_id": "vendor-1",
+    "actor": "demo-execution"
+  },
+  {
+    "event_id": "demo-event-4",
+    "kind": "record_receipt",
+    "payment_id": "vendor-1",
+    "actor": "demo-receipt-feed",
+    "amount_minor": 45000,
+    "currency": "USD"
+  },
+  {
+    "event_id": "demo-event-4",
+    "kind": "record_receipt",
+    "payment_id": "vendor-1",
+    "actor": "demo-receipt-feed",
+    "amount_minor": 45000,
+    "currency": "USD"
+  },
+  {
+    "event_id": "demo-event-6",
+    "kind": "intake",
+    "payment_id": "agency-1",
+    "actor": "demo-ap",
+    "entity": "demo-entity",
+    "payee": "sample-agency",
+    "invoice": "agency-1",
+    "category": "agency",
+    "rail": "transfer",
+    "amount_minor": 140000,
+    "currency": "USD"
+  },
+  {
+    "event_id": "demo-event-7",
+    "kind": "approve",
+    "payment_id": "agency-1",
+    "actor": "demo-approver-a"
+  },
+  {
+    "event_id": "demo-event-8",
+    "kind": "approve",
+    "payment_id": "agency-1",
+    "actor": "demo-approver-b"
+  },
+  {
+    "event_id": "demo-event-9",
+    "kind": "simulate_transfer",
+    "payment_id": "agency-1",
+    "actor": "demo-execution"
+  },
+  {
+    "event_id": "demo-event-10",
+    "kind": "record_receipt",
+    "payment_id": "agency-1",
+    "actor": "demo-receipt-feed",
+    "amount_minor": 139000,
+    "currency": "USD"
+  },
+  {
+    "event_id": "demo-event-11",
+    "kind": "intake",
+    "payment_id": "creator-1",
+    "actor": "demo-ap",
+    "entity": "demo-entity",
+    "payee": "sample-creator",
+    "invoice": "creator-1",
+    "category": "creator",
+    "rail": "transfer",
+    "amount_minor": 25000,
+    "currency": "USD",
+    "price_agreed": true,
+    "post_verified": true
+  },
+  {
+    "event_id": "demo-event-12",
+    "kind": "simulate_transfer",
+    "payment_id": "creator-1",
+    "actor": "demo-execution"
+  },
+  {
+    "event_id": "demo-event-13",
+    "kind": "record_receipt",
+    "payment_id": "creator-1",
+    "actor": "demo-receipt-feed",
+    "amount_minor": 25000,
+    "currency": "USD"
+  },
+  {
+    "event_id": "demo-event-14",
+    "kind": "intake",
+    "payment_id": "creator-2",
+    "actor": "demo-ap",
+    "entity": "demo-entity",
+    "payee": "sample-creator",
+    "invoice": "creator-2",
+    "category": "creator",
+    "rail": "transfer",
+    "amount_minor": 12000,
+    "currency": "USD",
+    "price_agreed": true
+  },
+  {
+    "event_id": "demo-event-15",
+    "kind": "intake",
+    "payment_id": "card-1",
+    "actor": "demo-ap",
+    "entity": "demo-entity",
+    "payee": "sample-vendor",
+    "invoice": "card-1",
+    "category": "company_card",
+    "rail": "card",
+    "amount_minor": 19900,
+    "currency": "USD"
+  },
+  {
+    "event_id": "demo-event-16",
+    "kind": "approve",
+    "payment_id": "card-1",
+    "actor": "demo-approver-a"
+  },
+  {
+    "event_id": "demo-event-17",
+    "kind": "record_receipt",
+    "payment_id": "card-1",
+    "actor": "demo-cardholder",
+    "amount_minor": 19900,
+    "currency": "USD"
+  },
+  {
+    "event_id": "demo-event-18",
+    "kind": "intake",
+    "payment_id": "payroll-1",
+    "actor": "demo-ap",
+    "entity": "demo-entity",
+    "payee": "sample-platform",
+    "invoice": "payroll-1",
+    "category": "payroll",
+    "rail": "external",
+    "amount_minor": 500000,
+    "currency": "SGD"
+  },
+  {
+    "event_id": "demo-event-19",
+    "kind": "approve",
+    "payment_id": "payroll-1",
+    "actor": "demo-approver-a"
+  },
+  {
+    "event_id": "demo-event-20",
+    "kind": "approve",
+    "payment_id": "payroll-1",
+    "actor": "demo-approver-b"
+  },
+  {
+    "event_id": "demo-event-21",
+    "kind": "send_to_payroll_provider",
+    "payment_id": "payroll-1",
+    "actor": "demo-payroll-owner"
+  }
+]
