@@ -48,6 +48,11 @@ Instead of pasting invoices into spreadsheets and chasing approvals across DMs, 
 .
 ├── docs/screenshots/                              # 2x screenshots captured from synthetic test Apps
 ├── skills/
+│   ├── install-finance/
+│   │   ├── SKILL.md                               # 4-phase guided setup (Ask, Design, Build Apps, Build Workflows)
+│   │   └── references/
+│   │       ├── interview-cards.md                 # Ready-made Kylon UI cards (interview, plan sign-off, hard cap gate)
+│   │       └── workflow-setup.md                  # Exact placeholder & DRY_RUN rehearsal playbook for all 3 Automations
 │   ├── self-driving-finance-practice/
 │   │   ├── SKILL.md                               # Agent operating manual + connection security rules
 │   │   ├── references/
@@ -63,29 +68,43 @@ Instead of pasting invoices into spreadsheets and chasing approvals across DMs, 
 │   │   │   ├── creator-payments-sync.ts           # One-thread-per-creator sync
 │   │   │   └── kylon-workflow-sdk.d.ts            # Ambient SDK types for strict tsc checks
 │   │   └── tests/automations.test.ts              # Unit tests for all three Automation templates
-│   ├── vendor-payments-template-source/           # Full Next.js App (11 migrations, 21 API routes, 92 tests)
-│   └── creator-payments-template-source/          # Full Next.js App (12 migrations, public forms, 71 tests)
+│   ├── vendor-payments-template-source/           # SKILL.md + full white-label Next.js App (11 migrations, 21 APIs, 92 tests)
+│   └── creator-payments-template-source/          # SKILL.md + full white-label Next.js App (12 migrations, public forms, 71 tests)
 └── .github/workflows/ci.yml                       # Runs unit tests, contract validation, and strict tsc
 ```
 
 ## Set it up for your team or client
 
+### Guided setup with an Agent (recommended)
+
+1. [Create a Kylon workspace](https://kylon.io/?utm_source=github&utm_medium=referral&utm_campaign=self-driving-finance) (or open an existing one).
+2. Download this repo and add the four folders under `skills/` as workspace Skills (`install-finance`, `self-driving-finance-practice`, `vendor-payments-template-source`, and `creator-payments-template-source`).
+3. In the Room where AP should run, tell your Agent:
+   > `"Set up our vendor and creator payments with the install-finance skill."`
+4. The Agent runs a structured four-phase setup:
+   - **Ask**: sends three short interactive cards covering modules, paying entities, brand name, approvers, thresholds, payment rails, and Automation schedules.
+   - **Design**: summarizes the complete architecture and security boundaries on one approval card. Nothing is created, connected, or scheduled until you approve.
+   - **Build Apps and Roles**: configures `#vendor-payment` (and optional `#creator-payments`), separates the zero-credential AP Agent from the restricted Finance Agent, deploys both generic white-label Apps with empty databases, and stops at a dedicated **Hard Cap Gate card** before connecting any live banking account.
+   - **Build and Rehearse Workflows**: creates each Automation from `code/automations/`, runs every one in `DRY_RUN=1` first so you inspect zero-write logs, and switches to `DRY_RUN=0` only after your sign-off.
+
+### Manual setup summary
+
 1. **Create your rooms and two separate agents**
    - Create `#vendor-payment` (AP team + approvers + AP Agent + restricted Finance Agent) and optionally `#creator-payments` for creator campaigns.
    - Keep the Finance Agent restricted so only authorized approvers can trigger transfers. Give the AP Agent zero banking credentials.
 2. **Deploy both Kylon custom Apps**
-   - Deploy `skills/vendor-payments-template-source/` as a private Kylon custom App and configure:
+   - Follow `skills/vendor-payments-template-source/SKILL.md` to deploy Vendor Payments as a private Kylon custom App and configure:
      - `PAYMENT_APPROVERS_JSON` (for example `{"user_id1":"Approver 1","user_id2":"Approver 2"}`, matching `^user_[A-Za-z0-9]+$`)
      - `AP_AGENT_ID`, `FINANCE_AGENT_ID`, `AP_REMINDER_USER_ID`
      - `NEXT_PUBLIC_BRAND_NAME`, `NEXT_PUBLIC_KYLON_WORKSPACE_ID`, `NEXT_PUBLIC_KYLON_ROOM_ID`, `NEXT_PUBLIC_ENTITY_US_LABEL`, `NEXT_PUBLIC_ENTITY_INTL_LABEL`
-   - Deploy `skills/creator-payments-template-source/` as a public Kylon custom App (team views stay gated by Kylon workspace membership) and configure:
+   - Follow `skills/creator-payments-template-source/SKILL.md` to deploy Creator Payments as a public Kylon custom App (team views stay gated by Kylon workspace membership) and configure:
      - `PAYMENT_ADMIN_IDS`, `NEXT_PUBLIC_BRAND_NAME`, `NEXT_PUBLIC_BILL_TO_NAME`, `NEXT_PUBLIC_CREATOR_SUPPORT_EMAIL`, `LAUNCH_POST_IDS`
 3. **Install the Skill and Room Guideline**
    - Install `skills/self-driving-finance-practice/` on your AP Agent and copy the approval rules from `references/approval-and-routing.md` into your `#vendor-payment` room guideline.
 4. **Configure your banking Connection with hard caps**
    - Connect Airwallex (or your payout provider) exclusively to the Finance Agent, set a hard per-transfer and daily amount limit on the banking side, and enable bank-side approval above your threshold.
 5. **Deploy the Automations in `DRY_RUN` first**
-   - Replace every `__PLACEHOLDER__` in `code/automations/*.ts`.
+   - Follow `skills/install-finance/references/workflow-setup.md` to replace every `__PLACEHOLDER__` in `code/automations/*.ts`.
    - Leave `DRY_RUN=1` (the default) for the first run, inspect logs to confirm expected counts and zero unwanted writes, then switch to `DRY_RUN=0`.
 
 ## Local checks
