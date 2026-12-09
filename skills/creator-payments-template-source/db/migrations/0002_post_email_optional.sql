@@ -1,0 +1,1 @@
+ALTER TABLE post_submissions ALTER COLUMN email DROP NOT NULL;

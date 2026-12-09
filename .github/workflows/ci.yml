@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  vendor-payments-app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: skills/vendor-payments-template-source
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.8.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: skills/vendor-payments-template-source/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: KYLON_TEMPLATE_ALLOW_APP_ID_PLACEHOLDER=1 pnpm test
+      - run: KYLON_TEMPLATE_ALLOW_APP_ID_PLACEHOLDER=1 pnpm validate:push
+
+  creator-payments-app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: skills/creator-payments-template-source
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.8.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: skills/creator-payments-template-source/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: KYLON_TEMPLATE_ALLOW_APP_ID_PLACEHOLDER=1 pnpm validate:push
+
+  practice-automations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.8.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: skills/vendor-payments-template-source/pnpm-lock.yaml
+      - name: Install shared toolchain
+        working-directory: skills/vendor-payments-template-source
+        run: pnpm install --frozen-lockfile
+      - name: Strict type-check Automation templates
+        run: ./skills/vendor-payments-template-source/node_modules/.bin/tsc -p skills/self-driving-finance-practice/tsconfig.json --noEmit
+      - name: Run Automation unit tests
+        run: NODE_PATH=skills/self-driving-finance-practice/tests/stubs ./skills/vendor-payments-template-source/node_modules/.bin/tsx --test skills/self-driving-finance-practice/tests/automations.test.ts
