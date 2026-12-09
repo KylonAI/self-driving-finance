@@ -1,7 +1,6 @@
 "use client";
 
 import { FlowNav, FormCard } from "@/components/flow-nav";
-import { HeroArt } from "@/components/hero-art";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 import { Loader2 } from "lucide-react";
@@ -81,8 +80,7 @@ function PostForm() {
 
   return (
     <main className="mx-auto max-w-[600px] px-4 pb-24 sm:px-5">
-      <HeroArt className="mt-2 h-[120px] sm:h-[150px]" position="50% 30%" />
-      <div className="flex justify-center pt-6 pb-6">
+      <div className="flex justify-center pt-8 pb-6">
         <FlowNav current="post" handle={normalizeHandle(values.x_handle) || undefined} lang={lang} />
       </div>
       <FormCard title={t.postTitle} subtitle={t.postSubtitle} action={<LangToggle lang={lang} />}>
@@ -98,7 +96,7 @@ function PostForm() {
           <Textarea id="notes" value={values.notes} onChange={(e) => set("notes", e.target.value)} rows={2} className="bg-white text-[15px]" />
         </FormField>
         {serverError ? <p className="text-body-sm text-destructive" role="alert">{serverError}</p> : null}
-        <Button type="submit" disabled={submitting} className="h-12 w-full rounded-[10px] bg-[#0d0c0b] text-[15px] hover:bg-[#2a2622]">
+        <Button type="submit" disabled={submitting} className="h-12 w-full rounded-[10px] bg-[#111827] text-[15px] hover:bg-[#374151]">
           {submitting ? <Loader2 className="size-4 animate-spin" /> : null}
           {t.submit}
         </Button>

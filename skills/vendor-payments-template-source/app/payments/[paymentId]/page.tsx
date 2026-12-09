@@ -68,7 +68,7 @@ function UpdateForm({payment,onSaved}:{payment:Payment;onSaved:(d:Detail)=>void}
    <label className="field">Due date<input className="control" type="date" value={form.due_on} onChange={set("due_on")}/></label>
    <label className="field">Invoice number<input className="control" value={form.invoice_number} maxLength={160} onChange={set("invoice_number")}/></label>
    <label className="field">Invoice date<input className="control" type="date" value={form.issued_on} onChange={set("issued_on")}/></label>
-   <label className="field">Invoice file in Kylon<input className="control" value={form.invoice_file_id} onChange={set("invoice_file_id")} placeholder="Kylon file link or id"/></label>
+   <label className="field">Invoice file<input className="control" value={form.invoice_file_id} onChange={set("invoice_file_id")} placeholder="Workspace file link or id"/></label>
    <label className="field full">Thread<input className="control" value={form.thread_root_id} onChange={set("thread_root_id")} placeholder="Link to the vendor-payment thread"/></label>
   </div></details>
   <label className="field full historynote">Note for the history (optional)<input className="control" value={note} maxLength={1000} onChange={e=>setNote(e.target.value)} placeholder="e.g. Approved by dual signers in Airwallex"/></label>
@@ -116,7 +116,7 @@ function InvoiceUpload({payment,onDone}:{payment:Payment;onDone:()=>void}){
 function InvoiceLinks({p,member}:{p:Payment;member:boolean}){
  const links=[
   p.invoice_sha256&&<a key="upload" href={`/api/payments/${encodeURIComponent(p.id)}/invoice`}>{p.invoice_name||"Invoice"}</a>,
-  p.invoice_file_id&&<KylonLink key="file" href={fileUrl(p.invoice_file_id)}>File in Kylon</KylonLink>,
+  p.invoice_file_id&&<KylonLink key="file" href={fileUrl(p.invoice_file_id)}>Open invoice file</KylonLink>,
   member&&p.submission_id&&p.submission_invoice_name&&<a key="submission" href={`/api/inbox/${encodeURIComponent(p.submission_id)}/invoice`}>From the vendor submission</a>,
  ].filter(Boolean);
  return links.length?<>{links.map((l,i)=><span key={i}> · {l}</span>)}</>:<span className="muted"> · no file attached</span>;

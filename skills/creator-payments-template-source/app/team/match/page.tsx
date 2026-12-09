@@ -66,7 +66,7 @@ function PostCell({ row, launchIds }: { row: MatchRow; launchIds: Set<string> })
   const c = post.check;
   return (
     <div className="min-w-0">
-      <a href={post.url} target="_blank" rel="noreferrer" className="flex min-w-0 items-center gap-1.5 text-body-sm text-[#3a4a4e] hover:underline">
+      <a href={post.url} target="_blank" rel="noreferrer" className="flex min-w-0 items-center gap-1.5 text-body-sm text-[#374151] hover:underline">
         <ExternalLink className="size-3.5 shrink-0" />
         <span className="truncate">{post.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\?.*$/, "")}</span>
       </a>
@@ -122,7 +122,7 @@ function MatchTable({ rows, launchIds }: { rows: MatchRow[]; launchIds: Set<stri
                   </p>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
                     <StatusPill kind="payment" value={row.payment.status} />
-                    <Link href={`/team/payments/${row.payment.id}`} className="text-body-sm text-[#3a4a4e] underline-offset-4 hover:underline">Open</Link>
+                    <Link href={`/team/payments/${row.payment.id}`} className="text-body-sm text-[#374151] underline-offset-4 hover:underline">Open</Link>
                   </div>
                   <p className="mt-1 text-body-sm text-muted-foreground">Submitted {formatDate(row.payment.submitted_at)}</p>
                 </>
@@ -182,7 +182,7 @@ function MatchPage() {
       <Link href="/team" className="inline-flex items-center gap-1.5 text-body-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-3.5" /> Team view
       </Link>
-      <Link href="/team/board" className="ml-4 text-body-sm text-[#3a4a4e] underline underline-offset-4">Launch payment board</Link>
+      <Link href="/team/board" className="ml-4 text-body-sm text-[#374151] underline underline-offset-4">Launch payment board</Link>
       <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-headline-lg">Payment vs post check</h1>
@@ -208,7 +208,7 @@ function MatchPage() {
             replace
             className={cn(
               "inline-flex h-8 items-center gap-2 rounded-full border px-3 text-label-sm",
-              view === v ? "border-[#0d0c0b] bg-[#0d0c0b] text-white" : "border-[#3a251929] bg-white text-[#3a4a4e] hover:bg-[#fcf9f3]",
+              view === v ? "border-[#111827] bg-[#111827] text-white" : "border-[#d1d5db] bg-white text-[#374151] hover:bg-[#f8f9fa]",
             )}
           >
             {VIEW_LABEL[v]}

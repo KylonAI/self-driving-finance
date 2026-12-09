@@ -77,9 +77,9 @@ Instead of pasting invoices into spreadsheets and chasing approvals across DMs, 
    - Deploy `skills/vendor-payments-template-source/` as a private Kylon custom App and configure:
      - `PAYMENT_APPROVERS_JSON` (for example `{"user_id1":"Approver 1","user_id2":"Approver 2"}`, matching `^user_[A-Za-z0-9]+$`)
      - `AP_AGENT_ID`, `FINANCE_AGENT_ID`, `AP_REMINDER_USER_ID`
-     - `NEXT_PUBLIC_KYLON_WORKSPACE_ID`, `NEXT_PUBLIC_KYLON_ROOM_ID`, `NEXT_PUBLIC_ENTITY_US_LABEL`, `NEXT_PUBLIC_ENTITY_INTL_LABEL`
+     - `NEXT_PUBLIC_BRAND_NAME`, `NEXT_PUBLIC_KYLON_WORKSPACE_ID`, `NEXT_PUBLIC_KYLON_ROOM_ID`, `NEXT_PUBLIC_ENTITY_US_LABEL`, `NEXT_PUBLIC_ENTITY_INTL_LABEL`
    - Deploy `skills/creator-payments-template-source/` as a public Kylon custom App (team views stay gated by Kylon workspace membership) and configure:
-     - `PAYMENT_ADMIN_IDS`, `NEXT_PUBLIC_BILL_TO_NAME`, `NEXT_PUBLIC_CREATOR_SUPPORT_EMAIL`, `LAUNCH_POST_IDS`
+     - `PAYMENT_ADMIN_IDS`, `NEXT_PUBLIC_BRAND_NAME`, `NEXT_PUBLIC_BILL_TO_NAME`, `NEXT_PUBLIC_CREATOR_SUPPORT_EMAIL`, `LAUNCH_POST_IDS`
 3. **Install the Skill and Room Guideline**
    - Install `skills/self-driving-finance-practice/` on your AP Agent and copy the approval rules from `references/approval-and-routing.md` into your `#vendor-payment` room guideline.
 4. **Configure your banking Connection with hard caps**
@@ -113,7 +113,7 @@ NODE_PATH=skills/self-driving-finance-practice/tests/stubs ./skills/vendor-payme
 
 | Component | Check performed | Result |
 |---|---|---|
-| Vendor Payments App source | `pnpm test` + `pnpm validate:push` (placeholder and real App ID) | 91/92 unit tests passed; contracts and TypeScript clean |
+| Vendor Payments App source | `pnpm test` + `pnpm validate:push` (placeholder and real App ID) | 92/92 unit tests passed; contracts and TypeScript clean |
 | Vendor Payments fresh test App | Rebuilt from this package in Kylon; 19 end-to-end API checks through preview API only (small/large approval thresholds, 403 agent-approval block, legacy entity rejection, monotonic `event_at` Airwallex webhook updates, stale ignore, post-`PAID` reversal, 409 conflict guard) | 19/19 checks passed on synthetic data |
 | Creator Payments App source | `pnpm test` + `pnpm validate:push` | 71/71 unit tests passed; contracts and TypeScript clean |
 | Creator Payments fresh test App | Rebuilt from this package in Kylon; 10 end-to-end API checks through preview API only (US ACH, India PayPal invoice, Stripe invoice, 422 India bank-transfer block, 422 `paypal.me` block, 422 non-India PayPal block, live X post link, status update) | 10/10 checks passed on synthetic data |

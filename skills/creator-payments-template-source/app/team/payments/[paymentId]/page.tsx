@@ -78,7 +78,7 @@ export default function Page() {
     return (
       <main className="mx-auto max-w-5xl px-5 pt-16">
         <p className="text-body-md text-muted-foreground">This submission doesn&apos;t exist.</p>
-        <Link href="/team" className="mt-3 inline-block text-label-md text-[#3a4a4e]">Back to submissions</Link>
+        <Link href="/team" className="mt-3 inline-block text-label-md text-[#374151]">Back to submissions</Link>
       </main>
     );
   }
@@ -91,7 +91,7 @@ export default function Page() {
 
   return (
     <main className="mx-auto max-w-5xl px-5 pt-10 pb-24">
-      <Link href="/team" className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[color:var(--line-soft)] bg-white px-3 text-[13px] font-medium text-[#3a4a4e] hover:bg-[#fcf9f3]"><ArrowLeft className="size-4" />Back</Link>
+      <Link href="/team" className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[color:var(--line-soft)] bg-white px-3 text-[13px] font-medium text-[#374151] hover:bg-[#f8f9fa]"><ArrowLeft className="size-4" />Back</Link>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <h1 className="text-headline-lg">@{d.x_handle}</h1>
         <StatusPill kind="payment" value={String(d.status)} />
@@ -118,7 +118,7 @@ export default function Page() {
             {lines.map(([k, v]) => (
               <div key={k} className="grid grid-cols-[160px_1fr] gap-3 px-5 py-2.5">
                 <dt className="text-body-sm text-muted-foreground">{k}</dt>
-                <dd className="font-mono text-[13px] break-all">{v.startsWith("https://") ? <a className="text-[#3a4a4e] underline underline-offset-4" href={v} target="_blank" rel="noreferrer">{v}</a> : v}</dd>
+                <dd className="font-mono text-[13px] break-all">{v.startsWith("https://") ? <a className="text-[#374151] underline underline-offset-4" href={v} target="_blank" rel="noreferrer">{v}</a> : v}</dd>
               </div>
             ))}
           </dl>
@@ -156,7 +156,7 @@ export default function Page() {
               <ul className="mt-3 grid gap-2">
                 {threads.data.get(String(d.x_handle).toLowerCase().replace(/^@/, ""))!.map((t) => (
                   <li key={t.url} className="grid gap-0.5">
-                    <a href={t.url} target="_blank" rel="noreferrer" className="text-body-sm font-medium text-[#3a4a4e] hover:underline">{t.label}</a>
+                    <a href={t.url} target="_blank" rel="noreferrer" className="text-body-sm font-medium text-[#374151] hover:underline">{t.label}</a>
                     {t.title ? <span className="truncate text-[12px] text-muted-foreground">{t.title}</span> : null}
                   </li>
                 ))}
@@ -172,7 +172,7 @@ export default function Page() {
               <ul className="mt-3 grid gap-2">
                 {linkedPosts.map((p) => (
                   <li key={p.record_id} className="flex items-center justify-between gap-3">
-                    <a href={String(p.data.post_url)} target="_blank" rel="noreferrer" className="truncate text-body-sm text-[#3a4a4e] hover:underline">
+                    <a href={String(p.data.post_url)} target="_blank" rel="noreferrer" className="truncate text-body-sm text-[#374151] hover:underline">
                       {String(p.data.post_url).replace(/^https?:\/\//, "")}
                     </a>
                     <StatusPill kind="post" value={String(p.data.status)} />

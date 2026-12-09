@@ -10,7 +10,7 @@ export function LangToggle({ lang }: { lang: Lang }) {
     { id: "ja", label: "日本語" },
   ];
   return (
-    <div role="group" aria-label="Language" className="inline-flex shrink-0 rounded-full border border-[#3a251929] bg-white/70 p-0.5">
+    <div role="group" aria-label="Language" className="inline-flex shrink-0 rounded-full border border-[#d1d5db] bg-[#f8f9fa] p-0.5">
       {options.map((o) => (
         <button
           key={o.id}
@@ -20,7 +20,7 @@ export function LangToggle({ lang }: { lang: Lang }) {
           onClick={() => setLang(o.id)}
           className={cn(
             "rounded-full px-3 py-1 text-[12px] font-medium transition-colors",
-            lang === o.id ? "bg-[#0d0c0b] text-white" : "text-[#4c5f63] hover:text-[#0d0c0b]",
+            lang === o.id ? "bg-[#111827] text-white" : "text-[#4b5563] hover:text-[#111827]",
           )}
         >
           {o.label}

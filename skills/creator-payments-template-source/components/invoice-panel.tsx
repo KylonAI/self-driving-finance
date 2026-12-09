@@ -41,11 +41,11 @@ export function InvoicePanel({ lang = "en" }: { lang?: Lang }) {
 
   return (
     <div className="flex flex-col items-center gap-2">
-      <Button type="button" onClick={onGenerate} disabled={busy} className="h-11 rounded-[10px] bg-[#0d0c0b] px-6 text-[15px] hover:bg-[#2a2622]">
+      <Button type="button" onClick={onGenerate} disabled={busy} className="h-11 rounded-[10px] bg-[#111827] px-6 text-[15px] hover:bg-[#374151]">
         {busy ? <Loader2 className="size-4 animate-spin" /> : <FileText className="size-4" />}
         {t.generateInvoice}
       </Button>
-      <p className="text-[13px] text-[#4c5f63]">{t.invoiceNote}</p>
+      <p className="text-[13px] text-[#4b5563]">{t.invoiceNote}</p>
     </div>
   );
 }

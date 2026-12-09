@@ -9,7 +9,7 @@ import { VisualViewportVars } from "@/components/visual-viewport-vars";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Vendor Payments | Kylon",
+  title: "Vendor Payments",
   description: "Payment requests, approvals and Airwallex receipts for the vendor-payment Room.",
 };
 

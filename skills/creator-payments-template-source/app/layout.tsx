@@ -17,8 +17,8 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
 export const metadata: Metadata = {
-  title: "Kylon Creator Portal",
-  description: "Submit your payout details and your published post for a Kylon collaboration.",
+  title: "Creator Payments",
+  description: "Submit your payout details and published post link.",
   robots: { index: false, follow: false },
 };
 

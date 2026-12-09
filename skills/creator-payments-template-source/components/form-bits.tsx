@@ -76,4 +76,4 @@ export function scrollToFirstError(errors: Record<string, string>) {
   el?.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
-export const inputClass = "h-11 rounded-[10px] border-[#3a251929] bg-white text-[15px] shadow-none";
+export const inputClass = "h-11 rounded-[10px] border-[#d1d5db] bg-white text-[15px] shadow-none";

@@ -189,7 +189,7 @@ export const appDefinition: AppDefinition = {
       },
       "/api/team/me": {
         get: {
-          summary: "Whether the caller is on the Kylon team",
+          summary: "Whether the caller is on the workspace team",
           description: "Returns { team, admin }. team is true for workspace members and agents; admin is true only for payment admins (configured in PAYMENT_ADMIN_IDS). The pages use it to show the team view and payment vs post check links.",
           responses: { "200": { description: "OK", content: { "application/json": { schema: { type: "object", properties: { team: { type: "boolean" }, admin: { type: "boolean" } } } } } } },
         },

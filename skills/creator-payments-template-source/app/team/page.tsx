@@ -93,8 +93,8 @@ function FlowHelp() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button type="button" className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#3a4a4e] bg-white px-3 text-[13px] font-medium text-[#0d0c0b] hover:bg-[#fcf9f3]">
-          <CircleHelp className="size-4 text-[#3a4a4e]" />
+        <button type="button" className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#d1d5db] bg-white px-3 text-[13px] font-medium text-[#111827] hover:bg-[#f8f9fa]">
+          <CircleHelp className="size-4 text-[#374151]" />
           How status works
         </button>
       </PopoverTrigger>
@@ -189,7 +189,7 @@ function PostsList({ q }: { q: string }) {
               ) : "No payment details yet"}
             </p>
           </div>
-          <a href={String(r.data.post_url)} target="_blank" rel="noreferrer" className="hidden min-w-0 items-center gap-1.5 truncate text-body-sm text-[#3a4a4e] hover:underline sm:flex">
+          <a href={String(r.data.post_url)} target="_blank" rel="noreferrer" className="hidden min-w-0 items-center gap-1.5 truncate text-body-sm text-[#374151] hover:underline sm:flex">
             <ExternalLink className="size-3.5 shrink-0" />
             <span className="truncate">{String(r.data.post_url).replace(/^https?:\/\//, "")}</span>
           </a>
@@ -236,8 +236,8 @@ function TeamPage() {
           <p className="mt-1 text-body-md text-muted-foreground">Payment details and published posts from the creator portal.</p>
           {access.data?.admin ? (
             <p className="mt-2 flex gap-4 text-body-sm">
-              <Link href="/team/board" className="text-[#3a4a4e] underline underline-offset-4">Launch payment board</Link>
-              <Link href="/team/match" className="text-[#3a4a4e] underline underline-offset-4">Payment vs post check</Link>
+              <Link href="/team/board" className="text-[#374151] underline underline-offset-4">Launch payment board</Link>
+              <Link href="/team/match" className="text-[#374151] underline underline-offset-4">Payment vs post check</Link>
             </p>
           ) : null}
         </div>

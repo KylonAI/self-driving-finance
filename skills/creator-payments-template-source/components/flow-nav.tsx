@@ -13,7 +13,7 @@ export function FlowNav({ current, handle, lang = "en" }: { current: "payment" |
     { key: "post", label: t.navPost, href: withLang(`/post${q}`, lang) },
   ] as const;
   return (
-    <nav aria-label="Forms" className="inline-flex rounded-full border border-[#3a251929] bg-[#fcf9f3] p-1">
+    <nav aria-label="Forms" className="inline-flex rounded-full border border-[#e5e7eb] bg-white p-1 shadow-xs">
       {items.map((item) => (
         <Link
           key={item.key}
@@ -21,7 +21,7 @@ export function FlowNav({ current, handle, lang = "en" }: { current: "payment" |
           aria-current={current === item.key ? "page" : undefined}
           className={cn(
             "rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors",
-            current === item.key ? "bg-[#0d0c0b] text-white" : "text-[#4c5f63] hover:text-[#0d0c0b]",
+            current === item.key ? "bg-[#111827] text-white" : "text-[#4b5563] hover:text-[#111827]",
           )}
         >
           {item.label}
@@ -33,12 +33,12 @@ export function FlowNav({ current, handle, lang = "en" }: { current: "payment" |
 
 export function FormCard({ title, subtitle, action, children }: { title: string; subtitle: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="rounded-[22px] border border-[#3a251929] bg-[#fcf9f3] p-6 shadow-[0_18px_40px_-24px_rgba(58,37,25,0.35)] sm:p-9">
+    <div className="rounded-[20px] border border-[#e5e7eb] bg-white p-6 shadow-xs sm:p-9">
       <div className="flex items-start justify-between gap-4">
-        <h1 className="font-display text-[34px] leading-[1.15]">{title}</h1>
+        <h1 className="font-display text-[30px] leading-[1.15] text-[#111827]">{title}</h1>
         {action}
       </div>
-      <p className="mt-2 text-[15px] leading-6 text-[#4c5f63]">{subtitle}</p>
+      <p className="mt-2 text-[15px] leading-6 text-[#4b5563]">{subtitle}</p>
       <div className="mt-7">{children}</div>
     </div>
   );

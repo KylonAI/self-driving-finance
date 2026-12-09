@@ -1,7 +1,6 @@
 "use client";
 
 import { FlowNav, FormCard } from "@/components/flow-nav";
-import { HeroArt } from "@/components/hero-art";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 import { FileText, Loader2 } from "lucide-react";
@@ -44,8 +43,8 @@ function ChoiceGroup<T extends string>({ id, value, options, onChange, cols = 2,
               aria-checked={active}
               onClick={() => onChange(o.id)}
               className={cn(
-                "rounded-full border px-3.5 py-1.5 text-[13px] font-medium text-[#0d0c0b] transition-colors",
-                active ? "border-[#0d0c0b] bg-white" : "border-[#d9d2c3] bg-white/60 hover:bg-white",
+                "rounded-full border px-3.5 py-1.5 text-[13px] font-medium text-[#111827] transition-colors",
+                active ? "border-[#111827] bg-white" : "border-[#d1d5db] bg-white/60 hover:bg-white",
               )}
             >
               {o.label}
@@ -68,10 +67,10 @@ function ChoiceGroup<T extends string>({ id, value, options, onChange, cols = 2,
             onClick={() => onChange(o.id)}
             className={cn(
               "rounded-[10px] border px-4 py-3 text-left transition-colors",
-              active ? "border-[#0d0c0b] bg-white" : "border-[#d9d2c3] bg-white/60 hover:bg-white",
+              active ? "border-[#111827] bg-white" : "border-[#d1d5db] bg-white/60 hover:bg-white",
             )}
           >
-            <span className="block text-[15px] font-medium text-[#0d0c0b]">{o.label}</span>
+            <span className="block text-[15px] font-medium text-[#111827]">{o.label}</span>
             {o.hint ? <span className="block text-[13px] text-muted-foreground">{o.hint}</span> : null}
           </button>
         );
@@ -83,7 +82,7 @@ function ChoiceGroup<T extends string>({ id, value, options, onChange, cols = 2,
 function Consent({ id, checked, onChange, error, children }: { id: string; checked: boolean; onChange: (v: boolean) => void; error?: string; children: React.ReactNode }) {
   return (
     <div className="grid gap-1.5" data-field={id}>
-      <label htmlFor={id} className="flex items-start gap-3 rounded-[10px] border border-[#d9d2c3] bg-white px-4 py-3 text-[14px] leading-[1.5] text-[#0d0c0b]">
+      <label htmlFor={id} className="flex items-start gap-3 rounded-[10px] border border-[#d1d5db] bg-white px-4 py-3 text-[14px] leading-[1.5] text-[#111827]">
         <Checkbox id={id} checked={checked} onCheckedChange={(v) => onChange(v === true)} aria-invalid={error ? true : undefined} className="mt-0.5" />
         <span>{children}</span>
       </label>
@@ -94,9 +93,9 @@ function Consent({ id, checked, onChange, error, children }: { id: string; check
 
 function BillTo({ title }: { title: string }) {
   return (
-    <div className="rounded-[10px] border border-[#d9d2c3] bg-white px-4 py-3 text-[14px] leading-[1.55]">
-      <p className="text-label-md text-[#0d0c0b]">{title}</p>
-      <p className="mt-1 text-[#0d0c0b]">{BILL_TO.name}</p>
+    <div className="rounded-[10px] border border-[#d1d5db] bg-white px-4 py-3 text-[14px] leading-[1.55]">
+      <p className="text-label-md text-[#111827]">{title}</p>
+      <p className="mt-1 text-[#111827]">{BILL_TO.name}</p>
       {BILL_TO.lines.map((l) => <p key={l} className="text-muted-foreground">{l}</p>)}
       <p className="text-muted-foreground">{process.env.NEXT_PUBLIC_CREATOR_SUPPORT_EMAIL || "creators@acme.example"}</p>
     </div>
@@ -242,8 +241,7 @@ function PaymentForm() {
 
   return (
     <main className="mx-auto max-w-[600px] px-4 pb-24 sm:px-5">
-      <HeroArt className="mt-2 h-[120px] sm:h-[150px]" position="50% 30%" />
-      <div className="flex justify-center pt-6 pb-6">
+      <div className="flex justify-center pt-8 pb-6">
         <FlowNav current="payment" handle={normalizeHandle(values.x_handle) || undefined} lang={lang} />
       </div>
       <FormCard title={t.title} subtitle={t.subtitle} action={<LangToggle lang={lang} />}>
@@ -270,10 +268,10 @@ function PaymentForm() {
                   onClick={() => set("payment_method", m.id)}
                   className={cn(
                     "rounded-[10px] border px-4 py-3 text-left transition-colors",
-                    active ? "border-[#0d0c0b] bg-white" : "border-[#d9d2c3] bg-white/60 hover:bg-white",
+                    active ? "border-[#111827] bg-white" : "border-[#d1d5db] bg-white/60 hover:bg-white",
                   )}
                 >
-                  <span className="block text-[15px] font-medium text-[#0d0c0b]">{m.label}</span>
+                  <span className="block text-[15px] font-medium text-[#111827]">{m.label}</span>
                   <span className="block text-[13px] text-muted-foreground">{m.hint}</span>
                 </button>
               );
@@ -282,7 +280,7 @@ function PaymentForm() {
         </FormField>
 
         {values.payment_method === "stripe" ? (
-          <div className="grid gap-5 rounded-[14px] border border-[#3a251914] bg-[#f5efe4]/70 p-5">
+          <div className="grid gap-5 rounded-[14px] border border-[#e5e7eb] bg-[#f8f9fa] p-5">
             <FormField
               id="stripe_link_deposit"
               label={t.stripeLink}
@@ -296,7 +294,7 @@ function PaymentForm() {
         ) : null}
 
         {values.payment_method === "paypal" ? (
-          <div className="grid gap-5 rounded-[14px] border border-[#3a251914] bg-[#f5efe4]/70 p-5">
+          <div className="grid gap-5 rounded-[14px] border border-[#e5e7eb] bg-[#f8f9fa] p-5">
             <FormField id="country" label={t.livingIn} error={errors.country}>
               <CountryPicker id="country" value={values.country} countries={COUNTRIES} onChange={(v) => set("country", v)} invalid={!!errors.country} className={inputClass} placeholder={t.countryPlaceholder} noMatch={t.noCountry} />
             </FormField>
@@ -346,7 +344,7 @@ function PaymentForm() {
           </FormField>
         ) : null}
 
-          <div className="grid gap-5 rounded-[14px] border border-[#3a251914] bg-[#f5efe4]/70 p-5">
+          <div className="grid gap-5 rounded-[14px] border border-[#e5e7eb] bg-[#f8f9fa] p-5">
             <FormField id="bank_country" label={t.bankCountry} error={errors.bank_country}>
               <CountryPicker id="bank_country" value={values.bank_country} countries={COUNTRIES} onChange={(v) => { set("bank_country", v); if (!values.country) set("country", v); }} invalid={!!errors.bank_country} className={inputClass} placeholder={t.countryPlaceholder} noMatch={t.noCountry} />
             </FormField>
@@ -414,8 +412,8 @@ function PaymentForm() {
                 />
               </FormField>
             ) : null}
-            <div className="mt-1 grid gap-5 border-t border-[#e6dfd1] pt-6">
-              <p className="text-[16px] font-semibold text-[#0d0c0b]">
+            <div className="mt-1 grid gap-5 border-t border-[#e5e7eb] pt-6">
+              <p className="text-[16px] font-semibold text-[#111827]">
                 {t.addressTitle}
                 <span className="mt-1 block text-body-sm font-normal text-muted-foreground">
                   {values.payee_type === "business" ? t.addressBusiness : t.addressPersonal} {t.addressNote}
@@ -452,12 +450,12 @@ function PaymentForm() {
 
         {serverError ? <p className="text-body-sm text-destructive" role="alert">{serverError}</p> : null}
         <div className={cn("grid gap-3", values.payment_method === "bank_transfer" && "sm:grid-cols-2")}>
-          <Button type="submit" disabled={submitting} className="h-12 w-full rounded-[10px] bg-[#0d0c0b] text-[15px] hover:bg-[#2a2622]">
+          <Button type="submit" disabled={submitting} className="h-12 w-full rounded-[10px] bg-[#111827] text-[15px] hover:bg-[#374151]">
             {submitting ? <Loader2 className="size-4 animate-spin" /> : null}
             {t.submit}
           </Button>
           {values.payment_method === "bank_transfer" ? (
-          <Button type="button" variant="outline" onClick={onGenerateInvoice} disabled={generating} className="h-12 w-full rounded-[10px] border-[#d9d2c3] bg-white text-[15px] text-[#0d0c0b] hover:bg-[#f6f2ea]">
+          <Button type="button" variant="outline" onClick={onGenerateInvoice} disabled={generating} className="h-12 w-full rounded-[10px] border-[#d1d5db] bg-white text-[15px] text-[#111827] hover:bg-[#f3f4f6]">
             {generating ? <Loader2 className="size-4 animate-spin" /> : <FileText className="size-4" />}
             {t.generateInvoice}
           </Button>
@@ -471,17 +469,17 @@ function PaymentForm() {
             <DialogTitle>{t.reviewTitle}</DialogTitle>
             <DialogDescription>{t.reviewDesc}</DialogDescription>
           </DialogHeader>
-          <dl className="divide-y divide-[#ece6da] rounded-[10px] border border-[#e6dfd1] bg-[#fbf9f4] text-[14px]">
+          <dl className="divide-y divide-[#e5e7eb] rounded-[10px] border border-[#e5e7eb] bg-[#f8f9fa] text-[14px]">
             {reviewRows.map(([label, v]) => (
               <div key={label} className="grid grid-cols-[150px_1fr] gap-3 px-4 py-2.5">
                 <dt className="text-muted-foreground">{label}</dt>
-                <dd className="break-words font-medium text-[#0d0c0b]">{v}</dd>
+                <dd className="break-words font-medium text-[#111827]">{v}</dd>
               </div>
             ))}
           </dl>
           <DialogFooter className="gap-2 sm:gap-2">
             <Button type="button" variant="outline" onClick={() => setReviewOpen(false)} disabled={submitting} className="h-11 rounded-[10px]">{t.edit}</Button>
-            <Button type="button" onClick={confirmSubmit} disabled={submitting} className="h-11 rounded-[10px] bg-[#0d0c0b] hover:bg-[#2a2622]">
+            <Button type="button" onClick={confirmSubmit} disabled={submitting} className="h-11 rounded-[10px] bg-[#111827] hover:bg-[#374151]">
               {submitting ? <Loader2 className="size-4 animate-spin" /> : null}
               {t.confirmSubmit}
             </Button>

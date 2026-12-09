@@ -2,7 +2,6 @@
 
 import { use, useEffect, useState, type FormEvent } from "react";
 import { Loader2 } from "lucide-react";
-import { HeroArt } from "@/components/hero-art";
 import { FormCard } from "@/components/flow-nav";
 import { CountryPicker } from "@/components/country-picker";
 import { FieldRow, FormField, Honeypot, inputClass, scrollToFirstError } from "@/components/form-bits";
@@ -36,8 +35,8 @@ function Choice<T extends string>({ id, value, options, onChange, cols = 2 }: { 
     <div id={id} role="radiogroup" className={cn("grid grid-cols-1 gap-2", cols === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3")}>
       {options.map((o) => (
         <button key={o.id} type="button" role="radio" aria-checked={value === o.id} onClick={() => onChange(o.id)}
-          className={cn("rounded-[10px] border px-4 py-3 text-left transition-colors", value === o.id ? "border-[#0d0c0b] bg-white" : "border-[#d9d2c3] bg-white/60 hover:bg-white")}>
-          <span className="block text-[15px] font-medium text-[#0d0c0b]">{o.label}</span>
+          className={cn("rounded-[10px] border px-4 py-3 text-left transition-colors", value === o.id ? "border-[#111827] bg-white" : "border-[#d1d5db] bg-white/60 hover:bg-white")}>
+          <span className="block text-[15px] font-medium text-[#111827]">{o.label}</span>
           {o.hint ? <span className="block text-[13px] text-muted-foreground">{o.hint}</span> : null}
         </button>
       ))}
@@ -48,7 +47,7 @@ function Choice<T extends string>({ id, value, options, onChange, cols = 2 }: { 
 function Tick({ id, checked, onChange, error, children }: { id: string; checked: boolean; onChange: (v: boolean) => void; error?: string; children: React.ReactNode }) {
   return (
     <div className="grid gap-1.5" data-field={id}>
-      <label htmlFor={id} className="flex items-start gap-3 rounded-[10px] border border-[#d9d2c3] bg-white px-4 py-3 text-[14px] leading-[1.5] text-[#0d0c0b]">
+      <label htmlFor={id} className="flex items-start gap-3 rounded-[10px] border border-[#d1d5db] bg-white px-4 py-3 text-[14px] leading-[1.5] text-[#111827]">
         <Checkbox id={id} checked={checked} onCheckedChange={(v) => onChange(v === true)} aria-invalid={error ? true : undefined} className="mt-0.5" />
         <span>{children}</span>
       </label>
@@ -59,8 +58,8 @@ function Tick({ id, checked, onChange, error, children }: { id: string; checked:
 
 function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
-    <div className="grid gap-5 border-t border-[#e6dfd1] pt-6 first:border-t-0 first:pt-0">
-      <p className="text-[16px] font-semibold text-[#0d0c0b]">{title}{note ? <span className="mt-1 block text-body-sm font-normal text-muted-foreground">{note}</span> : null}</p>
+    <div className="grid gap-5 border-t border-[#e5e7eb] pt-6 first:border-t-0 first:pt-0">
+      <p className="text-[16px] font-semibold text-[#111827]">{title}{note ? <span className="mt-1 block text-body-sm font-normal text-muted-foreground">{note}</span> : null}</p>
       {children}
     </div>
   );
@@ -138,15 +137,13 @@ export default function UgcPaymentPage({ params }: { params: Promise<{ token: st
   }
 
   return (
-    <main className="mx-auto max-w-[600px] px-4 pb-24 sm:px-5">
-      <HeroArt className="mt-2 h-[120px] sm:h-[150px]" position="50% 30%" />
-      <div className="pt-6" />
+    <main className="mx-auto max-w-[600px] px-4 pt-8 pb-24 sm:px-5">
       <FormCard
         title="Payment details and tax form"
-        subtitle={`Hi ${invite.name.split(/\s+/)[0]}. Add how you'd like to be paid for the Kylon UGC Creator Program (application ${invite.applicationId}). We can't send any payment until your payment details and tax form are in.`}
+        subtitle={`Hi ${invite.name.split(/\s+/)[0]}. Add how you'd like to be paid for the UGC Creator Program (application ${invite.applicationId}). We can't send any payment until your payment details and tax form are in.`}
       >
         {shown ? (
-          <div className="mb-6 rounded-[12px] border border-[#cfe3d3] bg-[#f1f8f2] px-4 py-3 text-[14px] leading-[1.55] text-[#0d0c0b]" role="status">
+          <div className="mb-6 rounded-[12px] border border-[#cfe3d3] bg-[#f1f8f2] px-4 py-3 text-[14px] leading-[1.55] text-[#111827]" role="status">
             <p className="font-medium">{done ? "Thanks, we have your details." : "We already have your details."}</p>
             <p className="text-muted-foreground">
               {shown.method === "bank_transfer" ? "Bank transfer" : "Stripe"}: {shown.account}.{" "}
@@ -193,7 +190,7 @@ export default function UgcPaymentPage({ params }: { params: Promise<{ token: st
               <FormField id="stripe_email" label="Stripe account email" error={errors.stripe_email}>{text("stripe_email", { type: "email", autoComplete: "email" })}</FormField>
             ) : null}
             {bank ? (
-              <div className="grid gap-5 rounded-[14px] border border-[#3a251914] bg-[#f5efe4]/70 p-5">
+              <div className="grid gap-5 rounded-[14px] border border-[#e5e7eb] bg-[#f8f9fa] p-5">
                 <FormField id="bank_country" label="Bank country" error={errors.bank_country}>
                   <CountryPicker id="bank_country" value={values.bank_country} countries={COUNTRIES} onChange={(v) => set("bank_country", v)} invalid={!!errors.bank_country} className={inputClass} />
                 </FormField>
@@ -212,7 +209,7 @@ export default function UgcPaymentPage({ params }: { params: Promise<{ token: st
                 </FormField>
                 {values.holder_relation !== "self" ? (
                   <Tick id="holder_authorized" checked={values.holder_authorized} onChange={(v) => set("holder_authorized", v)} error={errors.holder_authorized}>
-                    I authorise Kylon to send my payments to this account, and the account holder has agreed to receive them.
+                    I authorise the company to send my payments to this account, and the account holder has agreed to receive them.
                   </Tick>
                 ) : null}
                 <FieldRow>
@@ -258,7 +255,7 @@ export default function UgcPaymentPage({ params }: { params: Promise<{ token: st
               </FieldRow>
             ) : null}
             {values.tax_status === "non_us_individual" || values.tax_status === "non_us_business" ? (
-              <div className="grid gap-5 rounded-[14px] border border-[#3a251914] bg-[#f5efe4]/70 p-5">
+              <div className="grid gap-5 rounded-[14px] border border-[#e5e7eb] bg-[#f8f9fa] p-5">
                 <FieldRow>
                   <FormField id="residence_country" label="Country of residence for tax" error={errors.residence_country}>
                     <CountryPicker id="residence_country" value={values.residence_country} countries={COUNTRIES} onChange={(v) => set("residence_country", v)} invalid={!!errors.residence_country} className={inputClass} />
@@ -287,7 +284,7 @@ export default function UgcPaymentPage({ params }: { params: Promise<{ token: st
           </Section>
 
           {serverError ? <p className="text-body-sm text-destructive" role="alert">{serverError}</p> : null}
-          <Button type="submit" disabled={submitting} className="h-12 w-full rounded-[10px] bg-[#0d0c0b] text-[15px] hover:bg-[#2a2622]">
+          <Button type="submit" disabled={submitting} className="h-12 w-full rounded-[10px] bg-[#111827] text-[15px] hover:bg-[#374151]">
             {submitting ? <Loader2 className="size-4 animate-spin" /> : null}
             Send my details
           </Button>

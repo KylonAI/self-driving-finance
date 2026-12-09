@@ -148,7 +148,7 @@ function DirectTable({ people, view }: { people: BoardPerson[]; view: View }) {
       </div>
       {groups.map(({ g, rows }) => (
         <section key={g} aria-label={GROUP_LABEL[g]}>
-          <h3 className="border-b border-[color:var(--line-soft)] bg-[#fcf9f3] px-4 py-2 text-label-sm text-[#3a4a4e]">
+          <h3 className="border-b border-[color:var(--line-soft)] bg-[#f8f9fa] px-4 py-2 text-label-sm text-[#374151]">
             {GROUP_LABEL[g]} | {rows.length}
           </h3>
           <ul className="divide-y divide-[color:var(--line-soft)]">
@@ -204,7 +204,7 @@ function PartnerBlock({ people }: { people: BoardPerson[] }) {
         <p className="text-label-sm text-muted-foreground">Posted | {posted.length}</p>
         <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-body-sm">
           {posted.map((p) => (
-            <a key={p.handle_key} href={p.post.url ?? `https://x.com/${p.handle}`} target="_blank" rel="noreferrer" className="text-[#3a4a4e] hover:underline">@{p.handle}</a>
+            <a key={p.handle_key} href={p.post.url ?? `https://x.com/${p.handle}`} target="_blank" rel="noreferrer" className="text-[#374151] hover:underline">@{p.handle}</a>
           ))}
         </p>
       </div>
@@ -285,7 +285,7 @@ function BoardPage() {
             scroll={false}
             className={cn(
               "inline-flex h-8 items-center gap-2 rounded-full border px-3 text-label-sm",
-              view === v ? "border-[#0d0c0b] bg-[#0d0c0b] text-white" : "border-[#3a251929] bg-white text-[#3a4a4e] hover:bg-[#fcf9f3]",
+              view === v ? "border-[#111827] bg-[#111827] text-white" : "border-[#d1d5db] bg-white text-[#374151] hover:bg-[#f8f9fa]",
             )}
           >
             {VIEW_LABEL[v]}

@@ -37,7 +37,7 @@ export function TeamOnly() {
     <div className="mx-auto max-w-md px-5 pt-24 text-center">
       <h1 className="text-headline-lg">Team only</h1>
       <p className="mt-3 text-body-md text-muted-foreground">
-        Submissions are visible to the Kylon team. Open this App from the Kylon workspace to see them.
+        Submissions are visible to workspace team members. Open this App from your workspace to see them.
       </p>
     </div>
   );
