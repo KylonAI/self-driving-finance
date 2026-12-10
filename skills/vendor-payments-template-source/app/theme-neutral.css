@@ -1,0 +1,115 @@
+/* Neutral, unbranded look for the open-source template.
+ * Imported after kylon-tokens.css; the selectors outrank the :root block in globals.css, so it only
+ * swaps colours, shadows and the display font; spacing, radii and type scale
+ * stay as they are. Edit the values here to apply your own brand. */
+
+/* html:root outranks the plain :root block that follows in globals.css. */
+html:root,
+html [data-theme="light"] {
+  /* Surfaces and text: white page, cool greys */
+  --ky-color-plaster-wall: #FFFFFF;
+  --ky-color-plaster-limewash: #FFFFFF;
+  --ky-color-plaster-recessed: #F9FAFB;
+  --ky-color-plaster-warm-tint: #F3F4F6;
+  --ky-color-plaster-white: #FFFFFF;
+  --ky-color-plaster-hover: #F3F4F6;
+  --ky-color-plaster-divider: #E5E7EB;
+  --ky-color-plaster-ink: #111827;
+  --ky-color-plaster-ink-soft: #4B5563;
+  --ky-color-plaster-ink-mid: #6B7280;
+  --ky-color-plaster-muted: #9CA3AF;
+  --ky-color-plaster-hairline: rgba(17, 24, 39, 0.12);
+  --ky-color-plaster-umber: #111827;
+  --ky-color-plaster-cream: #F9FAFB;
+
+  /* Accent: near-black buttons, grey fills */
+  --ky-color-olive-solid: #111827;
+  --ky-color-olive-note: #D1D5DB;
+  --ky-color-olive-tint: #F3F4F6;
+  --ky-color-olive-wash: #F9FAFB;
+  --ky-color-olive-ink: #111827;
+  --ky-color-olive-tint-dark: #374151;
+  --ky-color-olive-wash-dark: #1F2937;
+  --ky-color-olive-ink-dark: #F9FAFB;
+
+  /* Status hues: standard green / red / amber / blue */
+  --ky-color-sage-solid: #16A34A;
+  --ky-color-sage-note: #86EFAC;
+  --ky-color-sage-tint: #DCFCE7;
+  --ky-color-sage-wash: #F0FDF4;
+  --ky-color-sage-ink: #166534;
+  --ky-color-clay-solid: #DC2626;
+  --ky-color-clay-note: #FCA5A5;
+  --ky-color-clay-tint: #FEE2E2;
+  --ky-color-clay-wash: #FEF2F2;
+  --ky-color-clay-ink: #991B1B;
+  --ky-color-sun-solid: #D97706;
+  --ky-color-sun-note: #FCD34D;
+  --ky-color-sun-tint: #FEF3C7;
+  --ky-color-sun-wash: #FFFBEB;
+  --ky-color-sun-ink: #92400E;
+  --ky-color-rosa-solid: #2563EB;
+  --ky-color-rosa-note: #93C5FD;
+  --ky-color-rosa-tint: #DBEAFE;
+  --ky-color-rosa-wash: #EFF6FF;
+  --ky-color-rosa-ink: #1E40AF;
+
+  --ky-color-mark-deep-green: #111827;
+  --ky-color-mark-forest: #111827;
+  --ky-color-mark-lime-yellow: #F3F4F6;
+  --ky-color-mark-pink: #F3F4F6;
+
+  /* Text on solid status pills (Failed, flags) */
+  --ky-color-text-on: #FFFFFF;
+
+  --ky-font-family-display: "Geist", "Geist Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --ky-shadow-card: 0px 1px 3px 0px rgba(17, 24, 39, 0.06);
+  --ky-shadow-float: 0px 12px 32px 0px rgba(17, 24, 39, 0.10);
+  --ky-shadow-button-secondary: inset 0px 0px 0px 1px #E5E7EB, 0px 1px 2px 0px rgba(17, 24, 39, 0.05);
+
+  /* shadcn-style tokens from globals.css */
+  --card: #FFFFFF;
+  --popover: #FFFFFF;
+  --inverse: #111827;
+  --inverse-foreground: #FFFFFF;
+  --foreground: #111827;
+  --card-foreground: #111827;
+  --popover-foreground: #111827;
+  --primary: #111827;
+  --primary-foreground: #FFFFFF;
+  --primary-subtle: rgba(17, 24, 39, 0.08);
+  --secondary: #F3F4F6;
+  --secondary-foreground: #111827;
+  --muted: #F3F4F6;
+  --accent: #F3F4F6;
+  --accent-foreground: #111827;
+  --brand-accent: #111827;
+  --brand-subtle: #F3F4F6;
+  --brand-secondary: #F3F4F6;
+  --brand-tertiary: #F3F4F6;
+  --brand-black: #111827;
+  --palette-kylon-bg: #F3F4F6;
+  --palette-kylon-fg: #111827;
+  --chart-1: #2563EB;
+  --overlay-strong: rgba(249, 250, 251, 0.88);
+  --overlay-subtle: rgba(249, 250, 251, 0.27);
+  --dismiss: rgba(17, 24, 39, 0.04);
+  --hover-overlay: rgba(17, 24, 39, 0.05);
+  --press-overlay: rgba(17, 24, 39, 0.07);
+}
+
+html [data-theme="dark"] {
+  --ky-color-night-wall: #0B0F17;
+  --ky-color-night-limewash: #111827;
+  --ky-color-night-card: #161E2C;
+  --ky-color-night-recessed: #111827;
+  --ky-color-night-warm-tint: #1F2937;
+  --ky-color-night-hover: #1F2937;
+  --ky-color-night-divider: #374151;
+  --ky-color-night-hairline: rgba(249, 250, 251, 0.14);
+  --ky-color-night-ink: #F9FAFB;
+  --ky-color-night-ink-soft: #D1D5DB;
+  --ky-color-night-ink-mid: #9CA3AF;
+  --ky-color-night-muted: #6B7280;
+}
