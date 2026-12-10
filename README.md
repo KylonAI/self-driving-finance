@@ -6,7 +6,7 @@ Accounts payable and creator payouts run by AI agents. People approve, the bank 
 
 Watch the [38-second intro on YouTube](https://www.youtube.com/watch?v=TPJMwROwlxE).
 
-[![Sign up with the Finance template](https://img.shields.io/badge/Sign_up_with_the_Finance_template-111111?style=for-the-badge)](https://app.kylon.io/sign-up?redirect=/launch/lp:agent-finance) [![Set up in your Kylon workspace](https://img.shields.io/badge/Set_up_in_your_Kylon_workspace-555555?style=for-the-badge)](#option-2-guided-setup-in-your-kylon-workspace) [![Build it without Kylon](https://img.shields.io/badge/Build_it_without_Kylon-555555?style=for-the-badge)](without-kylon/)
+**[Sign up with the Finance template](https://app.kylon.io/sign-up?redirect=/launch/lp:agent-finance)** · [Set up in your Kylon workspace](#option-2-guided-setup-in-your-kylon-workspace) · [Build it without Kylon](without-kylon/)
 
 An open-source accounts payable (AP) and creator payout operating system for [Kylon](https://kylon.io?utm_source=github&utm_medium=referral&utm_campaign=self-driving-finance), with Skills also installable in Claude Code and Codex.
 
@@ -18,11 +18,11 @@ Instead of pasting invoices into spreadsheets and chasing approvals across DMs, 
 
 Pick the path that fits you:
 
-| You are | Start here |
-|---|---|
-| New to Kylon | [![Sign up with the Finance template](https://img.shields.io/badge/Sign_up_with_the_Finance_template-111111?style=for-the-badge)](https://app.kylon.io/sign-up?redirect=/launch/lp:agent-finance)<br>Your new workspace comes with the Finance template. [Details](#option-1-new-to-kylon-sign-up-with-the-finance-template) |
-| Already on Kylon | [![Set up in your Kylon workspace](https://img.shields.io/badge/Set_up_in_your_Kylon_workspace-555555?style=for-the-badge)](#option-2-guided-setup-in-your-kylon-workspace)<br>Guided setup in your workspace. [Details](#option-2-guided-setup-in-your-kylon-workspace) |
-| Not using Kylon | [![Build it without Kylon](https://img.shields.io/badge/Build_it_without_Kylon-555555?style=for-the-badge)](without-kylon/)<br>App logic, table design, workflows and connection list for your own stack. [Details](#option-3-build-it-without-kylon) |
+| You are | Start here | What you get |
+|---|---|---|
+| New to Kylon | **[Sign up with the Finance template](https://app.kylon.io/sign-up?redirect=/launch/lp:agent-finance)** | Your new workspace comes with the Finance template. [Details](#option-1-new-to-kylon-sign-up-with-the-finance-template) |
+| Already on Kylon | [Set up in your Kylon workspace](#option-2-guided-setup-in-your-kylon-workspace) | Guided setup with the `install-finance` Skill. |
+| Not using Kylon | [Build it without Kylon](without-kylon/) | App logic, table design, workflows and connection list for your own stack. [Details](#option-3-build-it-without-kylon) |
 
 ### Option 1: New to Kylon? Sign up with the Finance template
 
