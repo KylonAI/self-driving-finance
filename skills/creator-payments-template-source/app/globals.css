@@ -13,19 +13,19 @@
   --card: #fafbf8;
   --popover: #fafbf8;
   --surface: #ffffff;
-  --inverse: #045c45;
+  --inverse: #111827;
   --dismiss: #d1d9bc0d;
 
   --foreground: #090e00;
   --card-foreground: #090e00;
   --popover-foreground: #090e00;
-  --inverse-foreground: #ddfdc6;
+  --inverse-foreground: #ffffff;
   --muted-foreground: #4f4f4f;
   --tertiary-foreground: #838383;
   --placeholder-foreground: #bbbbbb;
   --disabled-foreground: #cecece;
 
-  --primary: #045c45;
+  --primary: #111827;
   --primary-foreground: #ffffff;
   --secondary: #d1d9bc33;
   --secondary-foreground: #090e00;
@@ -33,10 +33,10 @@
   --accent: #d1d9bc33;
   --accent-foreground: #090e00;
 
-  --brand-accent: #003b00;
-  --brand-subtle: #ddfdc6;
-  --brand-secondary: #f4ff7f;
-  --brand-tertiary: #ffcce6;
+  --brand-accent: #111827;
+  --brand-subtle: #f3f4f6;
+  --brand-secondary: #f3f4f6;
+  --brand-tertiary: #f3f4f6;
   --brand-black: #090e00;
   --brand-white: #ffffff;
 
@@ -54,7 +54,7 @@
   --overlay-strong: #f3f5efe0;
   --overlay-subtle: #f3f5ef45;
 
-  --primary-subtle: #045c451f;
+  --primary-subtle: #1118271f;
   --destructive: #dc3e42;
   --destructive-foreground: #ffffff;
   --destructive-subtle: #dc3e421f;
@@ -65,8 +65,8 @@
   --warning: #ef5f00;
   --warning-subtle: #ef5f001f;
 
-  --palette-kylon-bg: #e6fbe5;
-  --palette-kylon-fg: #045c45;
+  --palette-kylon-bg: #f3f4f6;
+  --palette-kylon-fg: #111827;
   --palette-purple-bg: #f4f0fe;
   --palette-purple-fg: #6550b9;
   --palette-pink-bg: #fee9f5;
@@ -130,13 +130,13 @@
   --card: #2c2c2c;
   --popover: #2c2c2c;
   --surface: #3a3a3a;
-  --inverse: #ddfdc6;
+  --inverse: #f9fafb;
   --dismiss: #f2f3f114;
 
   --foreground: #eeeeee;
   --card-foreground: #eeeeee;
   --popover-foreground: #eeeeee;
-  --inverse-foreground: #045c45;
+  --inverse-foreground: #111827;
   --muted-foreground: #b4b4b4;
   --tertiary-foreground: #999999;
   --placeholder-foreground: #606060;
@@ -159,7 +159,7 @@
   --overlay-strong: #090e00ad;
   --overlay-subtle: #090e0054;
 
-  --palette-kylon-bg: #045c45;
+  --palette-kylon-bg: #374151;
   --palette-kylon-fg: #e6fbe5;
   --palette-purple-bg: #4d3c90;
   --palette-purple-fg: #f4f0fe;

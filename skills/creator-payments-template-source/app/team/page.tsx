@@ -152,7 +152,7 @@ function PaymentsList({ q }: { q: string }) {
                 <span className="rounded-full bg-[#E3EEFB] px-2.5 py-0.5 text-[12px] font-medium text-[#1F5FA8]">PayPal invoice</span>
               ) : (
                 <>
-                  <span className="shrink-0 rounded-full bg-[#EAEBDB] px-2.5 py-0.5 text-[12px] font-medium text-[#4F5434]">Bank</span>
+                  <span className="shrink-0 rounded-full bg-[#F3F4F6] px-2.5 py-0.5 text-[12px] font-medium text-[#374151]">Bank</span>
                   <span className="truncate text-body-sm text-muted-foreground">{countryName(String(r.data.bank_country ?? ""))}</span>
                 </>
               )}
