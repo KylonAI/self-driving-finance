@@ -23,7 +23,7 @@ Every outside service the system talks to, who holds the credential, and the nar
 |---|---|---|
 | AP agent | Chat (4), App API as a non-approver, registers (9), optional bank read-only (3) | Bank payout key (1), card details (12), approver rights |
 | Finance agent | Bank payout key (1), chat (4), App API read | Approver rights, rights to edit payee details |
-| Webhook job | Webhook secret (2), App API write for status only | Bank payout key |
+| Webhook job | Webhook secret (2), calls only the App's bank-event endpoint (`POST /api/payments/airwallex-events`) | Bank payout key |
 | Digest and creator sync jobs | App API read (creator sync needs payment admin), chat post | Any bank or card credential |
 | Approvers | SSO account listed as approver | |
 | Cardholder | The capped company card | |
