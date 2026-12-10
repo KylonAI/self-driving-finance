@@ -1,4 +1,4 @@
--- Links from each creator to their Kylon threads: conversation threads in #creator-communications and the payment thread in #launch-x-payment.
+-- Links from each creator to their chat threads: one or more conversation threads and the payment thread.
 CREATE TABLE IF NOT EXISTS creator_threads (
   id TEXT PRIMARY KEY,
   handle_key TEXT NOT NULL,

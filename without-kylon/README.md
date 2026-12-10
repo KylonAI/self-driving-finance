@@ -2,7 +2,7 @@
 
 Everything you need to rebuild Self-Driving Finance on your own stack: your own database, web framework, chat tool, agent runtime and bank. Nothing in this folder needs a Kylon account.
 
-If you would rather not build it yourself, [sign up with the Finance template](https://app.kylon.io/launch/lp:agent-finance) and it is set up for you.
+If you would rather not build it yourself, [sign up with the Finance template](https://app.kylon.io/sign-up?redirect=/launch/lp:agent-finance) and it is set up for you.
 
 ## What is in this folder
 

@@ -6,7 +6,7 @@ Accounts payable and creator payouts run by AI agents. People approve, the bank 
 
 Watch the [38-second intro on YouTube](https://www.youtube.com/watch?v=TPJMwROwlxE).
 
-Three ways in: [sign up with the Finance template](https://app.kylon.io/launch/lp:agent-finance), [set it up in your Kylon workspace](#option-2-guided-setup-in-your-kylon-workspace), or [build it on your own stack](without-kylon/) without Kylon.
+Three ways in: [sign up with the Finance template](https://app.kylon.io/sign-up?redirect=/launch/lp:agent-finance), [set it up in your Kylon workspace](#option-2-guided-setup-in-your-kylon-workspace), or [build it on your own stack](without-kylon/) without Kylon.
 
 An open-source accounts payable (AP) and creator payout operating system for [Kylon](https://kylon.io?utm_source=github&utm_medium=referral&utm_campaign=self-driving-finance), with Skills also installable in Claude Code and Codex.
 
@@ -26,7 +26,7 @@ Pick the path that fits you:
 
 ### Option 1: New to Kylon? Sign up with the Finance template
 
-1. Open [app.kylon.io/launch/lp:agent-finance](https://app.kylon.io/launch/lp:agent-finance). If you are not signed in, you land on the Kylon sign-up page first; once you sign up, the Finance template is installed in your new workspace. One click opens a finance Room, and the agent sets it up with you one step at a time.
+1. [Sign up with the Finance template](https://app.kylon.io/sign-up?redirect=/launch/lp:agent-finance). After you create your account, the Finance template is installed in your new workspace. Already have an account? Open [app.kylon.io/launch/lp:agent-finance](https://app.kylon.io/launch/lp:agent-finance) instead. One click opens a finance Room, and the agent sets it up with you one step at a time.
 2. **Connect your bank.** Airwallex, Mercury, Ramp or Brex, with a key that can only create payees and transfers.
 3. **Turn on approval at the bank.** An approval policy for API payments. Nothing runs, not even the test, until you confirm it.
 4. **Set your limit and run a $1 test.** Below your limit one approver, at or above it two. The $1 test moves no money.
