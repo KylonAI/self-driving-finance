@@ -227,14 +227,15 @@ export async function runAirwallexWebhook(): Promise<void> {
     const payload = buildBoardWritePayload(event);
     if (payload) {
       if (DRY_RUN) {
-        console.log("[DRY_RUN] would POST /api/payments/airwallex-events", JSON.stringify(payload));
+        // Rehearsal logs never print payee names, amounts or references.
+        console.log("[DRY_RUN] would POST /api/payments/airwallex-events", JSON.stringify({ fields: Object.keys(payload as object).length, event: eventName }));
       } else {
         try {
           const res = await Promise.race([
             app.call(VENDOR_PAYMENTS_APP, { method: "POST", path: "/api/payments/airwallex-events", body: payload }),
             new Promise((_, rej) => setTimeout(() => rej(new Error("board write timeout 20s")), 20000)),
           ]);
-          console.log("board write ok", JSON.stringify(res));
+          console.log("board write ok", JSON.stringify({ ok: true, keys: res && typeof res === "object" ? Object.keys(res as object) : [] }));
         } catch (err: any) {
           console.error("board write failed (card delivery continues):", String(err?.message ?? err).slice(0, 300));
         }
@@ -267,7 +268,7 @@ export async function runAirwallexWebhook(): Promise<void> {
   const destinationParent = originRoomId ? originThreadRoot : "";
 
   if (DRY_RUN) {
-    console.log("[DRY_RUN] would post receipt card", JSON.stringify({ destinationRoom, destinationParent, fallback: receipt.fallback }));
+    console.log("[DRY_RUN] would post receipt card", JSON.stringify({ destinationRoom, destinationParent, blocks: receipt.blocks.length, fallbackChars: receipt.fallback.length }));
     return;
   }
 

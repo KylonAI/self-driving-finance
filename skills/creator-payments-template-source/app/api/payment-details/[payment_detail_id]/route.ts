@@ -1,13 +1,15 @@
 import { json, readJsonBody } from "@/lib/creator/api";
 import { getRecord, toRecord, updateRecord } from "@/lib/creator/server";
-import { requireTeam } from "@/lib/team-gate";
+import { requireAdmin } from "@/lib/admin-gate";
 
+// Full payout details (bank, tax, contact) are limited to finance roles listed in
+// PAYMENT_ADMIN_IDS. Other workspace members only see post submissions.
 export const dynamic = "force-dynamic";
 
 type Context = { params: Promise<{ payment_detail_id: string }> };
 
 export async function GET(request: Request, context: Context) {
-  const denied = await requireTeam(request);
+  const denied = requireAdmin(request);
   if (denied) return denied;
   const { payment_detail_id: id } = await context.params;
   const row = await getRecord("payment_details", id);
@@ -16,7 +18,7 @@ export async function GET(request: Request, context: Context) {
 }
 
 export async function PATCH(request: Request, context: Context) {
-  const denied = await requireTeam(request);
+  const denied = requireAdmin(request);
   if (denied) return denied;
   const { payment_detail_id: id } = await context.params;
   const body = await readJsonBody(request);

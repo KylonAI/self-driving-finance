@@ -10,6 +10,7 @@ import {
 import { buildDigestCard, classifyPayment, type PaymentRow } from "../code/automations/daily-pending-digest.ts";
 import {
   buildCreatorThreadTitle,
+  dryRunShape,
   formatSubmissionDetails,
   normHandle,
   safeText,
@@ -129,4 +130,23 @@ test("Creator sync escapes untrusted markdown while keeping underscores inside U
   assert.match(body, /\$400/);
   assert.match(body, /ending 6789/);
   assert.ok(!body.includes("000123456789"));
+});
+
+test("Creator sync dry-run log shape carries lengths only, never names, emails or payout fields", () => {
+  const body = {
+    content: "**Creator submission**\n- Full name: Jane Example\n- Email: jane@example.com\n- Account: ending 6789",
+    title: "@janeexample · Jane Example",
+    blocks: [{ type: "markdown", content: "Jane Example" }],
+    mentions: { ids: ["user_demo"] },
+    silent: false,
+  };
+  const shape = dryRunShape(body);
+  const logged = JSON.stringify(shape);
+  for (const secret of ["Jane", "jane@example.com", "6789", "janeexample", "user_demo"]) {
+    assert.equal(logged.includes(secret), false, `dry-run log leaked ${secret}`);
+  }
+  assert.deepEqual(shape.content, { chars: body.content.length });
+  assert.deepEqual(shape.blocks, { items: 1 });
+  assert.deepEqual(shape.mentions, { keys: 1 });
+  assert.equal(shape.silent, "boolean");
 });

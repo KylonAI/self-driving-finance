@@ -130,6 +130,18 @@ export function formatSubmissionDetails(d: Record<string, any>): string {
   return `**Creator submission**\n${lines.join("\n") || "- (empty form)"}`;
 }
 
+/** Log-safe summary of an outgoing message: which fields are set and how long, no values. */
+export function dryRunShape(body: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(body)) {
+    if (typeof v === "string") out[k] = { chars: v.length };
+    else if (Array.isArray(v)) out[k] = { items: v.length };
+    else if (v && typeof v === "object") out[k] = { keys: Object.keys(v as object).length };
+    else out[k] = typeof v;
+  }
+  return out;
+}
+
 async function listEntityRecords(entityPath: string): Promise<Rec[]> {
   const out: Rec[] = [];
   let cursor: string | undefined;
@@ -155,7 +167,8 @@ export async function runCreatorPaymentsSync(): Promise<void> {
 
   async function threadPost(body: Record<string, unknown>): Promise<any> {
     if (DRY_RUN) {
-      console.log("[DRY_RUN] threadPost", JSON.stringify(body).replace(/[0-9]{4,}/g, "####").slice(0, 400));
+      // Rehearsal logs carry shape and counts only, never creator names, emails or payout fields.
+      console.log("[DRY_RUN] threadPost", JSON.stringify(dryRunShape(body)));
       return { message: { id: "dry_" + Math.random().toString(16).slice(2, 8) } };
     }
     const res = await fetch(`${apiBase}/workspaces/${WORKSPACE_ID}/rooms/${DELIVERY_ROOM_ID}/agent/threads`, {
@@ -170,7 +183,7 @@ export async function runCreatorPaymentsSync(): Promise<void> {
 
   async function renameThread(root: string, title: string): Promise<void> {
     if (DRY_RUN) {
-      console.log("[DRY_RUN] renameThread", root, title);
+      console.log("[DRY_RUN] renameThread", JSON.stringify({ root, titleChars: title.length }));
       return;
     }
     const res = await fetch(`${apiBase}/workspaces/${WORKSPACE_ID}/rooms/${DELIVERY_ROOM_ID}/messages/${root}/thread/title`, {

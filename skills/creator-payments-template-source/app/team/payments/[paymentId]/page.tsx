@@ -68,7 +68,7 @@ export default function Page() {
   const update = useUpdateRecord("payment_details");
   const threads = useCreatorThreads();
 
-  if (error instanceof TeamOnlyError) return <TeamOnly />;
+  if (error instanceof TeamOnlyError) return <TeamOnly financeOnly={error.adminOnly} />;
   if (isLoading) {
     return (
       <main className="mx-auto max-w-5xl px-5 pt-10"><Skeleton className="h-8 w-48" /><Skeleton className="mt-6 h-96 w-full rounded-[10px]" /></main>

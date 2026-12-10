@@ -3,8 +3,9 @@ import "server-only";
 import { NextResponse } from "next/server";
 import { requestActor } from "@/lib/kylon/request-actor";
 
-// The payment-vs-post check shows payout amounts next to post verification and
-// is limited to the people and agents configured in PAYMENT_ADMIN_IDS.
+// Payout details (bank, tax, contact), the payment board and the payment-vs-post
+// check are limited to the finance people and agents configured in PAYMENT_ADMIN_IDS.
+// Include the Agent that runs the Creator Payments Thread Sync Automation.
 export const PAYMENT_ADMIN_IDS = new Set<string>(
   (process.env.PAYMENT_ADMIN_IDS || "")
     .split(",")
@@ -20,7 +21,7 @@ export function isAdminRequest(request: Request): boolean {
 export function requireAdmin(request: Request): NextResponse | null {
   if (isAdminRequest(request)) return null;
   return NextResponse.json(
-    { error: "admin_only", message: "Only payment admins can open the payment vs post check." },
+    { error: "admin_only", message: "Only payment admins can open payout details and payment checks." },
     { status: 403, headers: { "Cache-Control": "no-store" } },
   );
 }
