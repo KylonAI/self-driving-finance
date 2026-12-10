@@ -276,9 +276,9 @@ Actions (`design-approval-actions.json`):
 ]
 ```
 
-## Step 7: Pre-live banking hard cap confirmation card
+## Step 12a: Hard cap confirmation card
 
-Send this card BEFORE enabling any live payout banking Connection on the Finance Agent.
+Send this card only after every Automation passed its `DRY_RUN` rehearsal and the synthetic smoke test ran against the banking sandbox (step 11). It verifies caps; it does not approve going live.
 
 Blocks (`hard-cap-blocks.json`):
 
@@ -286,7 +286,7 @@ Blocks (`hard-cap-blocks.json`):
 [
   {
     "type": "markdown",
-    "content": "**Confirm bank-side hard payout caps before connecting live payouts**\n\nPrompts and chat approval cards are never sufficient as the only financial limit. Before connecting `[banking_provider]` to `[Finance Agent]`, please confirm all three provider-side controls are active on your banking dashboard or API key:\n\n1. Hard per-transfer cap configured (`[per_transfer_cap]`)\n2. Hard daily payout cap configured (`[daily_cap]`)\n3. Bank-side approval enabled for transfers above your large-amount threshold\n\nCompany card payments (Stripe and PayPal invoices) stay manual on a capped corporate card. Until confirmed, the Finance Agent remains unconnected (or sandbox-only)."
+    "content": "**Confirm bank-side hard payout caps (sandbox rehearsal passed)**\n\nPrompts and chat approval cards are never sufficient as the only financial limit. Before connecting `[banking_provider]` to `[Finance Agent]`, please confirm all three provider-side controls are active on your banking dashboard or API key:\n\n1. Hard per-transfer cap configured (`[per_transfer_cap]`)\n2. Hard daily payout cap configured (`[daily_cap]`)\n3. Bank-side approval enabled for transfers above your large-amount threshold\n\nCompany card payments (Stripe and PayPal invoices) stay manual on a capped corporate card. Until confirmed, the Finance Agent stays on the sandbox. Going live is a separate approval on the next card."
   }
 ]
 ```
@@ -298,15 +298,52 @@ Actions (`hard-cap-actions.json`):
   {
     "type": "button",
     "actionId": "confirm_hard_caps_active",
-    "label": "Confirmed: hard caps active, connect Finance Agent",
+    "label": "Confirmed: all three hard caps are active",
     "style": "primary",
-    "description": "Enables banking setup on the restricted Finance Agent."
+    "description": "Records the cap values in the handoff note and sends the separate Go-Live Approval card. Nothing is connected yet."
   },
   {
     "type": "button",
     "actionId": "stay_sandbox_only",
-    "label": "Keep unconnected / sandbox only for now",
-    "style": "secondary"
+    "label": "Not yet: stay on the sandbox",
+    "style": "secondary",
+    "description": "Nothing changes. The Finance Agent keeps only the sandbox connection."
+  }
+]
+```
+
+## Step 12b: Go-live approval card
+
+Send this only after the Hard Cap card was confirmed. Only a finance owner may approve it.
+
+Blocks (`go-live-blocks.json`):
+
+```json
+[
+  {
+    "type": "markdown",
+    "content": "**Connect the live `[banking_provider]` account to `[Finance Agent]`?**\n\n- Sandbox rehearsal and synthetic smoke test: passed on `[date]`\n- Hard caps confirmed by `[finance_owner]`: per transfer `[per_transfer_cap]`, daily `[daily_cap]`, bank-side approval above `[threshold]`\n- After approval: the live account is connected to `[Finance Agent]` only, the webhook moves to the live account, and the sandbox connection is removed. The AP Agent keeps zero banking connections.\n\nNo live account is connected until you approve here."
+  }
+]
+```
+
+Actions (`go-live-actions.json`):
+
+```json
+[
+  {
+    "type": "button",
+    "actionId": "approve_go_live",
+    "label": "Approve: connect the live bank account",
+    "style": "primary",
+    "description": "The Agent connects the live account to the Finance Agent only and moves the webhook to it."
+  },
+  {
+    "type": "button",
+    "actionId": "hold_go_live",
+    "label": "Hold: stay on the sandbox",
+    "style": "secondary",
+    "description": "Nothing is connected. The setup keeps running on the sandbox."
   }
 ]
 ```

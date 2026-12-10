@@ -51,7 +51,7 @@ Instead of pasting invoices into spreadsheets and chasing approvals across DMs, 
 │   ├── install-finance/
 │   │   ├── SKILL.md                               # 4-phase guided setup (Ask, Design, Build Apps, Build Workflows)
 │   │   └── references/
-│   │       ├── interview-cards.md                 # Ready-made Kylon UI cards (interview, plan sign-off, hard cap gate)
+│   │       ├── interview-cards.md                 # Ready-made Kylon UI cards (interview, plan sign-off, hard cap and go-live gates)
 │   │       └── workflow-setup.md                  # Exact placeholder & DRY_RUN rehearsal playbook for all 3 Automations
 │   ├── self-driving-finance-practice/
 │   │   ├── SKILL.md                               # Agent operating manual + connection security rules
@@ -84,8 +84,9 @@ Instead of pasting invoices into spreadsheets and chasing approvals across DMs, 
 4. The Agent runs a structured four-phase setup:
    - **Ask**: sends three short interactive cards covering modules, paying entities, brand name, approvers, thresholds, payment rails, and Automation schedules.
    - **Design**: summarizes the complete architecture and security boundaries on one approval card. Nothing is created, connected, or scheduled until you approve.
-   - **Build Apps and Roles**: configures `#vendor-payment` (and optional `#creator-payments`), separates the zero-credential AP Agent from the restricted Finance Agent, deploys both generic white-label Apps with empty databases, and stops at a dedicated **Hard Cap Gate card** before connecting any live banking account.
-   - **Build and Rehearse Workflows**: creates each Automation from `code/automations/`, runs every one in `DRY_RUN=1` first so you inspect zero-write logs, and switches to `DRY_RUN=0` only after your sign-off.
+   - **Build Apps and Roles**: configures `#vendor-payment` (and optional `#creator-payments`), separates the zero-credential AP Agent from the restricted Finance Agent, deploys both generic white-label Apps with empty databases, and connects only a banking **sandbox** at this stage.
+   - **Build and Rehearse Workflows**: creates each Automation from `code/automations/`, runs every one in `DRY_RUN=1` first so you inspect zero-write logs (counts only, no payee data), and switches to `DRY_RUN=0` only after your sign-off.
+   - **Go live**: after a full sandbox rehearsal, a finance owner confirms the bank-side hard caps on the **Hard Cap card**, then approves a separate **Go-Live card**. Only then is the live bank account connected.
 
 ### Manual setup summary
 
@@ -97,15 +98,17 @@ Instead of pasting invoices into spreadsheets and chasing approvals across DMs, 
      - `PAYMENT_APPROVERS_JSON` (for example `{"user_id1":"Approver 1","user_id2":"Approver 2"}`, matching `^user_[A-Za-z0-9]+$`)
      - `AP_AGENT_ID`, `FINANCE_AGENT_ID`, `AP_REMINDER_USER_ID`
      - `NEXT_PUBLIC_BRAND_NAME`, `NEXT_PUBLIC_KYLON_WORKSPACE_ID`, `NEXT_PUBLIC_KYLON_ROOM_ID`, `NEXT_PUBLIC_ENTITY_US_LABEL`, `NEXT_PUBLIC_ENTITY_INTL_LABEL`
-   - Follow `skills/creator-payments-template-source/SKILL.md` to deploy Creator Payments as a public Kylon custom App (team views stay gated by Kylon workspace membership) and configure:
+   - Follow `skills/creator-payments-template-source/SKILL.md` to deploy Creator Payments as a public Kylon custom App (post submissions are visible to workspace members; full payout details only to `PAYMENT_ADMIN_IDS`) and configure:
      - `PAYMENT_ADMIN_IDS`, `NEXT_PUBLIC_BRAND_NAME`, `NEXT_PUBLIC_BILL_TO_NAME`, `NEXT_PUBLIC_CREATOR_SUPPORT_EMAIL`, `LAUNCH_POST_IDS`
 3. **Install the Skill and Room Guideline**
    - Install `skills/self-driving-finance-practice/` on your AP Agent and copy the approval rules from `references/approval-and-routing.md` into your `#vendor-payment` room guideline.
-4. **Configure your banking Connection with hard caps**
-   - Connect Airwallex (or your payout provider) exclusively to the Finance Agent, set a hard per-transfer and daily amount limit on the banking side, and enable bank-side approval above your threshold.
+4. **Connect a banking sandbox only**
+   - Connect the sandbox / test-mode account of Airwallex (or your payout provider) exclusively to the Finance Agent. No live account yet.
 5. **Deploy the Automations in `DRY_RUN` first**
    - Follow `skills/install-finance/references/workflow-setup.md` to replace every `__PLACEHOLDER__` in `code/automations/*.ts`.
    - Leave `DRY_RUN=1` (the default) for the first run, inspect logs to confirm expected counts and zero unwanted writes, then switch to `DRY_RUN=0`.
+6. **Go live last**
+   - After the sandbox rehearsal passes, set and verify a hard per-transfer and daily amount limit on the banking side plus bank-side approval above your threshold, get a separate go-live approval from a finance owner, then connect the live account to the Finance Agent only.
 
 ## Local checks
 

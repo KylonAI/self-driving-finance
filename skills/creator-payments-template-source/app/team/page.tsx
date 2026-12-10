@@ -122,7 +122,7 @@ function PaymentsList({ q }: { q: string }) {
   const router = useRouter();
   const threadsBy = useCreatorThreads();
   const ticketsBy = new Map<string, Ticket[]>((board.data?.people ?? []).map((p) => [p.handle_key, p.tickets]));
-  if (error instanceof TeamOnlyError) return <TeamOnly />;
+  if (error instanceof TeamOnlyError) return <TeamOnly financeOnly={error.adminOnly} />;
   if (isLoading) return <RowsSkeleton />;
   if (error) return <p className="text-body-md text-destructive">Could not load payment details.</p>;
   const all = (data ?? []).filter((r) => r.data.status !== "superseded");

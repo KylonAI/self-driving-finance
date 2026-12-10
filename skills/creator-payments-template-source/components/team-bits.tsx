@@ -32,12 +32,14 @@ export function TonePill({ label, color }: { label: string; color: keyof typeof 
   );
 }
 
-export function TeamOnly() {
+export function TeamOnly({ financeOnly = false }: { financeOnly?: boolean }) {
   return (
     <div className="mx-auto max-w-md px-5 pt-24 text-center">
-      <h1 className="text-headline-lg">Team only</h1>
+      <h1 className="text-headline-lg">{financeOnly ? "Finance only" : "Team only"}</h1>
       <p className="mt-3 text-body-md text-muted-foreground">
-        Submissions are visible to workspace team members. Open this App from your workspace to see them.
+        {financeOnly
+          ? "Payout details are visible to the payment admins your team configured. Ask a finance owner if you need access."
+          : "Submissions are visible to workspace team members. Open this App from your workspace to see them."}
       </p>
     </div>
   );

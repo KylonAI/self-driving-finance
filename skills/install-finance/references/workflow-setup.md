@@ -33,7 +33,7 @@ Verify every placeholder below is replaced with the team's real workspace IDs (o
 
 **Rehearsal (`DRY_RUN=1`)**:
 - Test with one synthetic Airwallex webhook envelope (`id`, `name: "payout.transfer.paid"`, `account_id`, `created_at`, `data` with made-up `reference: "VP-001"` and synthetic beneficiary). Never replay a live payout or trigger a real transfer.
-- Confirm the run log prints `[DRY_RUN] would POST /api/payments/airwallex-events` with monotonic `event_at` and `[DRY_RUN] would post receipt card` targeting the expected thread or fallback Room.
+- Confirm the run log prints `[DRY_RUN] would POST /api/payments/airwallex-events` (field count and event name only) and `[DRY_RUN] would post receipt card` targeting the expected thread or fallback Room (block count and text length only, no payee, amount or reference).
 - Confirm non-actionable `funding.scheduled` events log `[DRY_RUN] silent event skipped`.
 - Show the log to the team; after approval, switch `DRY_RUN=0`.
 
@@ -73,7 +73,8 @@ Verify every placeholder below is replaced with the team's real workspace IDs (o
 
 **Rehearsal (`DRY_RUN=1`)**:
 - Run once manually while `DRY_RUN=1` (ideally with one synthetic creator submission from your smoke test).
-- Confirm the log shows `[DRY_RUN] threadPost` grouping payment details and post links under one thread per X handle, account numbers masked (`ending XXXX` in messages and `####` in dry-run logs), and zero live Room posts.
+- Confirm the Agent running this Automation is listed in the Creator Payments App's `PAYMENT_ADMIN_IDS` (otherwise reading payout details returns 403 `admin_only`).
+- Confirm the log shows one `[DRY_RUN] threadPost` per expected thread with field lengths only (no creator names, emails or payout fields), the final summary counts match the synthetic submissions, and zero live Room posts. Live thread messages still mask account numbers (`ending XXXX`).
 - Share the summary with the team; after approval, switch `DRY_RUN=0` and leave the cron enabled.
 
 ## Troubleshooting without creating duplicate transfers

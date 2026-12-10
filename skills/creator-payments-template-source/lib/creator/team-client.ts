@@ -11,11 +11,21 @@ export interface TeamRecord {
   updated_at?: string;
 }
 
-export class TeamOnlyError extends Error {}
+export class TeamOnlyError extends Error {
+  /** True when the caller is a workspace member but not a payment admin. */
+  readonly adminOnly: boolean;
+  constructor(code: string) {
+    super(code);
+    this.adminOnly = code === "admin_only";
+  }
+}
 
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url, { headers: { accept: "application/json" } });
-  if (res.status === 403) throw new TeamOnlyError("team_only");
+  if (res.status === 403) {
+    const body = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new TeamOnlyError(body.error === "admin_only" ? "admin_only" : "team_only");
+  }
   if (!res.ok) throw new Error(`Request failed: ${res.status}`);
   return (await res.json()) as T;
 }
