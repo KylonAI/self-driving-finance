@@ -1,10 +1,10 @@
 # Approval Authority, Agent Separation, and Routing
 
-## 1. Two-agent separation of duties and connection hard caps
+## 1. Two-agent separation of duties and bank-side approval
 
 - **AP Agent (no payment keys)**: receives requests in chat, verifies invoices and public company registries, checks for duplicates across bank and card channels, collects missing corridor fields, posts one approval card in the payment's thread, and keeps the Vendor Payments App up to date.
 - **Finance Agent (restricted execution)**: holds banking transfer credentials (for example Airwallex) and is accessible only to authorized approvers. It executes only the exact transfer approved on the card or in the Vendor Payments App, after confirming payee, amount, currency, paying entity, and rail match verbatim.
-- **Provider-side hard amount cap (mandatory)**: never rely solely on agent instructions or chat approvals to bound financial exposure. Configure a **hard per-transfer and daily spending cap directly on the banking connection / API key / provider dashboard** (and enable bank-side approval rules for transfers above your threshold). Treat prompt rules as workflow guardrails and connection/provider caps as the hard ceiling.
+- **Bank-side approval (mandatory)**: never rely solely on agent instructions or chat approvals to bound financial exposure. Give the Finance Agent a **scoped API key that can only call the APIs it needs**, and turn on the **bank's transfer approval workflow for API-initiated transfers**, so transfers at or above the amount you set must be approved in the bank's own app (for Airwallex, the Airwallex app). An API key limits which APIs can be called, not amounts; the approval workflow is the amount gate. Treat prompt rules as workflow guardrails and the bank-side approval workflow as the hard ceiling.
 - Other agents in the workspace never invoke the Finance Agent directly; every request routes through the AP Agent first.
 
 ## 2. Thread-native intake

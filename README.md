@@ -21,16 +21,16 @@ Instead of pasting invoices into spreadsheets and chasing approvals across DMs, 
    - `daily-pending-digest.ts`: reads open requests and reconciliation mismatches every morning, prioritizes blockers into buckets, and posts one read-only digest card.
    - `creator-payments-sync.ts`: groups creator payout submissions and live post links into one thread per handle and updates the thread title as status progresses.
 
-## Security warning: Connections and hard payout caps
+## Security warning: Connections and bank-side approval
 
 > **IMPORTANT: Never rely on agent prompts, Skills, or chat approval cards as your only financial limit.**
 >
-> Before connecting any live banking or payout account to your Finance Agent, **configure a hard per-transfer and daily amount cap directly at the banking provider / API key / connection layer** (for example Airwallex API key limits plus bank-side dual approval above your threshold). If a connection has no provider-side hard cap, a bug, misconfigured rule, or prompt injection could attempt an oversized or duplicate transfer.
+> Before connecting any live banking or payout account to your Finance Agent, **set the limits at the bank, not in a prompt**: give the Finance Agent a scoped API key that can only call the APIs it needs (for example payees and transfers), and turn on the bank's transfer approval workflow for API-initiated transfers, so any transfer at or above the amount you set has to be approved in the bank's own app (for Airwallex, the Airwallex app). An API key limits which APIs can be called, not how much can be sent; the amount gate is the approval workflow. Without it, a bug, misconfigured rule, or prompt injection could attempt an oversized or duplicate transfer.
 
 | Component | Connections required | Required provider-side boundary |
 |---|---|---|
 | **AP Agent** | None for banking (Room + Vendor Payments App API only) | Zero payment credentials, zero bank API keys |
-| **Finance Agent** | Banking payout API (for example Airwallex), restricted to authorized approvers | **Hard per-transfer and daily payout cap on the connection/API key**, plus bank-side approval rules for large transfers |
+| **Finance Agent** | Banking payout API (for example Airwallex), restricted to authorized approvers | **Scoped API key limited to the APIs it needs**, plus the bank's transfer approval workflow covering API-initiated transfers (approval in the bank's app at or above your set amount) |
 | **Airwallex Webhook Automation** | Inbound signed webhook + Vendor Payments App API | Webhook signing secret only; no transfer creation scope |
 | **Company card invoices (Stripe / PayPal)** | None (never connect an auto-checkout card credential) | Executed manually by an authorized human cardholder on a capped corporate card |
 
@@ -51,7 +51,7 @@ Instead of pasting invoices into spreadsheets and chasing approvals across DMs, 
 │   ├── install-finance/
 │   │   ├── SKILL.md                               # 4-phase guided setup (Ask, Design, Build Apps, Build Workflows)
 │   │   └── references/
-│   │       ├── interview-cards.md                 # Ready-made Kylon UI cards (interview, plan sign-off, hard cap and go-live gates)
+│   │       ├── interview-cards.md                 # Ready-made Kylon UI cards (interview, plan sign-off, bank approval and go-live gates)
 │   │       └── workflow-setup.md                  # Exact placeholder & DRY_RUN rehearsal playbook for all 3 Automations
 │   ├── self-driving-finance-practice/
 │   │   ├── SKILL.md                               # Agent operating manual + connection security rules
@@ -86,7 +86,7 @@ Instead of pasting invoices into spreadsheets and chasing approvals across DMs, 
    - **Design**: summarizes the complete architecture and security boundaries on one approval card. Nothing is created, connected, or scheduled until you approve.
    - **Build Apps and Roles**: configures `#vendor-payment` (and optional `#creator-payments`), separates the zero-credential AP Agent from the restricted Finance Agent, deploys both generic white-label Apps with empty databases, and connects only a banking **sandbox** at this stage.
    - **Build and Rehearse Workflows**: creates each Automation from `code/automations/`, runs every one in `DRY_RUN=1` first so you inspect zero-write logs (counts only, no payee data), and switches to `DRY_RUN=0` only after your sign-off.
-   - **Go live**: after a full sandbox rehearsal, a finance owner confirms the bank-side hard caps on the **Hard Cap card**, then approves a separate **Go-Live card**. Only then is the live bank account connected.
+   - **Go live**: after a full sandbox rehearsal, a finance owner confirms the scoped API key and the bank-side approval workflow on the **Bank Approval card**, then approves a separate **Go-Live card**. Only then is the live bank account connected.
 
 ### Manual setup summary
 
@@ -108,7 +108,7 @@ Instead of pasting invoices into spreadsheets and chasing approvals across DMs, 
    - Follow `skills/install-finance/references/workflow-setup.md` to replace every `__PLACEHOLDER__` in `code/automations/*.ts`.
    - Leave `DRY_RUN=1` (the default) for the first run, inspect logs to confirm expected counts and zero unwanted writes, then switch to `DRY_RUN=0`.
 6. **Go live last**
-   - After the sandbox rehearsal passes, set and verify a hard per-transfer and daily amount limit on the banking side plus bank-side approval above your threshold, get a separate go-live approval from a finance owner, then connect the live account to the Finance Agent only.
+   - After the sandbox rehearsal passes, verify that the Finance Agent's API key is scoped to the APIs it needs and that the bank's transfer approval workflow covers API-initiated transfers at or above your set amount, get a separate go-live approval from a finance owner, then connect the live account to the Finance Agent only.
 
 ## Local checks
 
@@ -140,7 +140,7 @@ NODE_PATH=skills/self-driving-finance-practice/tests/stubs ./skills/vendor-payme
 | Creator Payments App source | `pnpm test` + `pnpm validate:push` | 71/71 unit tests passed; contracts and TypeScript clean |
 | Creator Payments fresh test App | Rebuilt from this package in Kylon; 10 end-to-end API checks through preview API only (US ACH, India PayPal invoice, Stripe invoice, 422 India bank-transfer block, 422 `paypal.me` block, 422 non-India PayPal block, live X post link, status update) | 10/10 checks passed on synthetic data |
 | Automation templates (`code/automations/*.ts`) | Strict `tsc --noEmit` + unit tests + read-only `DRY_RUN` against live workspace ledgers (0 writes) | Strict type-check clean; 5/5 unit tests passed; read-only dry run verified on live open/mismatch and creator record schemas |
-| Live bank transfer execution and live signed Airwallex webhook delivery | Not executed in tests (no live money moved and no real bank credentials included) | Verify in Airwallex sandbox first with a provider-side hard amount cap before live rollout |
+| Live bank transfer execution and live signed Airwallex webhook delivery | Not executed in tests (no live money moved and no real bank credentials included) | Verify in Airwallex sandbox first, with API-initiated transfers routed through the Airwallex approval workflow before live rollout |
 | Live company-card Stripe / PayPal checkout | Not automated by design (human cardholder step) | Verify manually on a capped corporate card |
 
 ## Related Kylon open-source systems

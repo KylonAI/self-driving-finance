@@ -25,28 +25,28 @@ This skill packages a production accounts payable (AP) and creator payout operat
   - `payment-pitfalls.md`: Field-tested failure modes across ACH, SWIFT, Stripe card invoices, PayPal, Wise, multi-entity routing, RFI holds, and duplicate prevention.
   - `creator-payouts.md`: Post-first payout gate, India PayPal invoice workflow, and one-thread-per-creator tracking.
 
-## Connections and hard payout caps (required security boundary)
+## Connections and bank-side approval (required security boundary)
 
 Before connecting any live bank or payout provider, enforce limits **outside the prompt and outside the App**:
 
 | Role or component | Connections required | Required provider-side restriction |
 |---|---|---|
 | AP Agent | None for banking (Kylon Room + Vendor Payments App API only) | Zero payment credentials, zero bank API keys |
-| Finance Agent | Banking payout API (for example Airwallex) scoped only to authorized approvers | **Set a hard per-transfer and daily amount cap at the bank / connection / API-key layer**, plus bank-side dual approval above your threshold |
+| Finance Agent | Banking payout API (for example Airwallex) scoped only to authorized approvers | **Scoped API key limited to the APIs it needs**, plus the bank's transfer approval workflow covering API-initiated transfers (approval in the bank's app at or above your set amount) |
 | Airwallex Webhook Automation | Inbound signed webhook only + Vendor Payments App API | Webhook secret only; no payout write credentials |
 | Company card checkouts (Stripe / PayPal invoices) | No automated card checkout connection | Human cardholder executes manually on a capped corporate card |
 
-**Why this matters**: prompt instructions, approval cards, and App rules are application-layer controls. If a banking connection has no hard amount cap on the provider/connection side, a bug, misconfiguration, or prompt injection could attempt an oversized transfer. Always configure a hard monetary cap (per-transfer and daily) directly on the banking provider/connection before enabling live transfers, and start in sandbox or `DRY_RUN = true`.
+**Why this matters**: prompt instructions, approval cards, and App rules are application-layer controls. An API key limits which APIs can be called, not how much can be sent. If API-initiated transfers skip the bank's approval workflow, a bug, misconfiguration, or prompt injection could attempt an oversized transfer. Always route API-initiated transfers through the bank's approval workflow, with approval in the bank's own app at or above your set amount, before enabling live transfers, and start in sandbox or `DRY_RUN = true`.
 
 ## Setup for a team or client
 
-For initial workspace onboarding, App deployment, bank-side hard cap confirmation, and step-by-step Automation creation, run the guided setup skill **`skills/install-finance/SKILL.md`** first (using its interactive cards in `references/interview-cards.md` and Automation playbook in `references/workflow-setup.md`).
+For initial workspace onboarding, App deployment, bank-side approval confirmation, and step-by-step Automation creation, run the guided setup skill **`skills/install-finance/SKILL.md`** first (using its interactive cards in `references/interview-cards.md` and Automation playbook in `references/workflow-setup.md`).
 
 Summary of what `install-finance` configures:
 1. **Create the AP Room** (for example `#vendor-payment`) and add your AP reviewers, designated approvers, the AP Agent, and the Finance Agent. Restrict the Finance Agent's visibility and banking connection exclusively to authorized approvers.
 2. **Deploy both white-label Apps** using `skills/vendor-payments-template-source/SKILL.md` and `skills/creator-payments-template-source/SKILL.md` with empty databases and `NEXT_PUBLIC_BRAND_NAME` set to your company name.
 3. **Install the Room Guideline and Agent Personas** using `references/approval-and-routing.md`. Ensure the AP Agent holds no payment credentials and never executes transfers directly.
-4. **Verify bank-side hard payout caps** before connecting any live banking account, then configure the three Automations from `code/automations/` with `DRY_RUN = true` (default) first and inspect logs before enabling live writes.
+4. **Verify the scoped API key and the bank-side approval workflow** before connecting any live banking account, then configure the three Automations from `code/automations/` with `DRY_RUN = true` (default) first and inspect logs before enabling live writes.
 5. **Test with synthetic data first** before connecting any live banking webhook or card flow. Never replay live transfers to test an Automation.
 
 ## Operating discipline

@@ -90,7 +90,7 @@ Blocks (`round2-blocks.json`):
 [
   {
     "type": "markdown",
-    "content": "**Approvals, payment rails, and hard caps.** Tell us who approves payments, your dual-approval threshold, and which rails you use."
+    "content": "**Approvals, payment rails, and bank-side approval.** Tell us who approves payments, your dual-approval threshold, and which rails you use."
   },
   {
     "type": "field_group",
@@ -146,8 +146,8 @@ Blocks (`round2-blocks.json`):
       {
         "type": "text",
         "fieldId": "planned_caps",
-        "label": "Planned bank-side hard caps (per transfer and daily)",
-        "placeholder": "USD 2,500 per transfer, USD 10,000 daily"
+        "label": "Amount at or above which API transfers need approval in the bank's app",
+        "placeholder": "USD 5,000 and up"
       }
     ]
   }
@@ -245,7 +245,7 @@ Blocks (`design-approval-blocks.json`):
 [
   {
     "type": "markdown",
-    "content": "**Approve the Self-Driving Finance setup plan?**\n\n- **Scope and brand**: [modules], brand `[brand_name]`, entities `[entity_labels]`\n- **Approvals**: `[approvers]`, dual approval at `>= USD [threshold]`\n- **Two-agent separation**: `[AP Agent]` holds zero bank keys; `[Finance Agent]` is restricted to approvers only\n- **Apps**: Vendor Payments (private)[, Creator Payments (public forms, team-gated board)]\n- **Workflows**: [selected Automations], all rehearsed in `DRY_RUN=1` before enabling live writes\n- **Bank-side hard caps**: `[planned_caps]` (confirmed before connecting live banking)\n\nNothing is created or connected until you approve."
+    "content": "**Approve the Self-Driving Finance setup plan?**\n\n- **Scope and brand**: [modules], brand `[brand_name]`, entities `[entity_labels]`\n- **Approvals**: `[approvers]`, dual approval at `>= USD [threshold]`\n- **Two-agent separation**: `[AP Agent]` holds zero bank keys; `[Finance Agent]` is restricted to approvers only\n- **Apps**: Vendor Payments (private)[, Creator Payments (public forms, team-gated board)]\n- **Workflows**: [selected Automations], all rehearsed in `DRY_RUN=1` before enabling live writes\n- **Bank-side approval**: API transfers at or above `[planned_caps]` approved in the bank's app; API key scoped to payees and transfers (confirmed before connecting live banking)\n\nNothing is created or connected until you approve."
   }
 ]
 ```
@@ -276,9 +276,9 @@ Actions (`design-approval-actions.json`):
 ]
 ```
 
-## Step 12a: Hard cap confirmation card
+## Step 12a: Bank approval confirmation card
 
-Send this card only after every Automation passed its `DRY_RUN` rehearsal and the synthetic smoke test ran against the banking sandbox (step 11). It verifies caps; it does not approve going live.
+Send this card only after every Automation passed its `DRY_RUN` rehearsal and the synthetic smoke test ran against the banking sandbox (step 11). It verifies bank-side approval; it does not approve going live.
 
 Blocks (`hard-cap-blocks.json`):
 
@@ -286,7 +286,7 @@ Blocks (`hard-cap-blocks.json`):
 [
   {
     "type": "markdown",
-    "content": "**Confirm bank-side hard payout caps (sandbox rehearsal passed)**\n\nPrompts and chat approval cards are never sufficient as the only financial limit. Before connecting `[banking_provider]` to `[Finance Agent]`, please confirm all three provider-side controls are active on your banking dashboard or API key:\n\n1. Hard per-transfer cap configured (`[per_transfer_cap]`)\n2. Hard daily payout cap configured (`[daily_cap]`)\n3. Bank-side approval enabled for transfers above your large-amount threshold\n\nCompany card payments (Stripe and PayPal invoices) stay manual on a capped corporate card. Until confirmed, the Finance Agent stays on the sandbox. Going live is a separate approval on the next card."
+    "content": "**Confirm bank-side approval (sandbox rehearsal passed)**\n\nPrompts and chat approval cards are never sufficient as the only financial limit. Before connecting `[banking_provider]` to `[Finance Agent]`, please confirm both controls are active at `[banking_provider]`:\n\n1. The Finance Agent's API key is scoped to the APIs it needs (payees and transfers). An API key limits which APIs can be called, not amounts.\n2. The transfer approval workflow covers API-initiated transfers, and transfers at or above `[bank_approval_amount]` must be approved in the `[banking_provider]` app\n\nCompany card payments (Stripe and PayPal invoices) stay manual on a capped corporate card. Until confirmed, the Finance Agent stays on the sandbox. Going live is a separate approval on the next card."
   }
 ]
 ```
@@ -298,9 +298,9 @@ Actions (`hard-cap-actions.json`):
   {
     "type": "button",
     "actionId": "confirm_hard_caps_active",
-    "label": "Confirmed: all three hard caps are active",
+    "label": "Confirmed: scoped key and bank approval are active",
     "style": "primary",
-    "description": "Records the cap values in the handoff note and sends the separate Go-Live Approval card. Nothing is connected yet."
+    "description": "Records the approval amount in the handoff note and sends the separate Go-Live Approval card. Nothing is connected yet."
   },
   {
     "type": "button",
@@ -314,7 +314,7 @@ Actions (`hard-cap-actions.json`):
 
 ## Step 12b: Go-live approval card
 
-Send this only after the Hard Cap card was confirmed. Only a finance owner may approve it.
+Send this only after the Bank Approval card was confirmed. Only a finance owner may approve it.
 
 Blocks (`go-live-blocks.json`):
 
@@ -322,7 +322,7 @@ Blocks (`go-live-blocks.json`):
 [
   {
     "type": "markdown",
-    "content": "**Connect the live `[banking_provider]` account to `[Finance Agent]`?**\n\n- Sandbox rehearsal and synthetic smoke test: passed on `[date]`\n- Hard caps confirmed by `[finance_owner]`: per transfer `[per_transfer_cap]`, daily `[daily_cap]`, bank-side approval above `[threshold]`\n- After approval: the live account is connected to `[Finance Agent]` only, the webhook moves to the live account, and the sandbox connection is removed. The AP Agent keeps zero banking connections.\n\nNo live account is connected until you approve here."
+    "content": "**Connect the live `[banking_provider]` account to `[Finance Agent]`?**\n\n- Sandbox rehearsal and synthetic smoke test: passed on `[date]`\n- Bank-side approval confirmed by `[finance_owner]`: API key scoped to payees and transfers, API transfers at or above `[bank_approval_amount]` approved in the `[banking_provider]` app\n- After approval: the live account is connected to `[Finance Agent]` only, the webhook moves to the live account, and the sandbox connection is removed. The AP Agent keeps zero banking connections.\n\nNo live account is connected until you approve here."
   }
 ]
 ```
