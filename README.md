@@ -10,6 +10,9 @@ Three ways in: [sign up with the Finance template](https://app.kylon.io/sign-up?
 
 An open-source accounts payable (AP) and creator payout operating system for [Kylon](https://kylon.io?utm_source=github&utm_medium=referral&utm_campaign=self-driving-finance), with Skills also installable in Claude Code and Codex.
 
+> [!NOTE]
+> Built for [Kylon](https://kylon.io?utm_source=github&utm_medium=referral&utm_campaign=self-driving-finance), where the Apps, Automations and agents install in one step. You don't need Kylon to use the design: [`without-kylon/`](without-kylon/) has the App logic, table design, workflows and connection list to build it on your own stack.
+
 Instead of pasting invoices into spreadsheets and chasing approvals across DMs, teammates drop an invoice, screenshot, or payment link into one thread. An AP Agent with **zero payment credentials** checks the company registry, screens for cross-channel duplicates, collects corridor-specific bank details, and posts one approval card. Only after designated humans approve in person does a restricted Finance Agent execute the bank transfer, and Airwallex webhooks reconcile receipts back into both the ledger and the originating thread.
 
 ![Vendor Payments ledger with synthetic demo data](docs/screenshots/vendor-payments-ledger.png)
@@ -101,6 +104,11 @@ The SQL in `skills/*/db/migrations/` runs as is on any Postgres 14+, and the pra
 
 ```text
 .
+├── without-kylon/                                 # Build it on your own stack, no Kylon needed
+│   ├── README.md                                  # How it fits together, table design diagrams, build order
+│   ├── apps.md                                    # App logic: pages, tables, statuses, approval rule
+│   ├── workflows.md                               # Six workflows: trigger, steps, output, idempotency
+│   └── connections.md                             # Every outside service, who holds the key, narrowest access
 ├── docs/
 │   ├── intro.gif                                  # Intro clip from the film (links to the YouTube intro)
 │   ├── manual-setup.md                            # Step-by-step manual setup, if you skip the guided install
@@ -135,6 +143,14 @@ The SQL in `skills/*/db/migrations/` runs as is on any Postgres 14+, and the pra
 ## Tests
 
 Both Apps and the Automation templates ship with unit tests, contract checks and strict type checks, and each App was rebuilt from this package and checked end to end on synthetic data. Commands and results: [docs/testing.md](docs/testing.md).
+
+## Use it without Kylon
+
+Kylon is the fastest way to run Self-Driving Finance, but it is not required. The design is open: if you would rather build on your own database, web framework, chat tool and agent runtime, start with [`without-kylon/`](without-kylon/).
+
+- **What you can reuse as is:** the SQL migrations in `skills/*/db/migrations/` (plain Postgres 14+), the practice Skill in `skills/self-driving-finance-practice/` (approval rules, 14 bank corridors, payment pitfalls), and the Automation sources as a reference implementation.
+- **What you replace:** sign-in (your SSO), chat threads and approval messages (Slack, Teams or email), and the agent runtime. [`without-kylon/README.md`](without-kylon/README.md#what-to-replace-what-to-keep) lists each piece.
+- **What you keep no matter the stack:** an AP agent with no bank credentials, a Finance agent with a scoped bank key, and the bank's own approval workflow as the real money limit.
 
 ## Related Kylon open-source systems
 
