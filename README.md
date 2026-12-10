@@ -1,10 +1,44 @@
 # Self-Driving Finance
 
-An open-source accounts payable (AP) and creator payout operating system for [Kylon](https://kylon.io?utm_source=github&utm_medium=referral&utm_campaign=self-driving-finance) (with Skills also installable in Claude Code and Codex).
+Accounts payable and creator payouts run by AI agents. People approve, the bank enforces the limits.
+
+[![Watch the 38-second intro to Self-driving Finance on YouTube](docs/intro.jpg)](https://www.youtube.com/watch?v=TPJMwROwlxE)
+
+Watch the [38-second intro on YouTube](https://www.youtube.com/watch?v=TPJMwROwlxE).
+
+One-click setup in Kylon: [app.kylon.io/launch/lp:agent-finance](https://app.kylon.io/launch/lp:agent-finance)
+
+An open-source accounts payable (AP) and creator payout operating system for [Kylon](https://kylon.io?utm_source=github&utm_medium=referral&utm_campaign=self-driving-finance), with Skills also installable in Claude Code and Codex.
 
 Instead of pasting invoices into spreadsheets and chasing approvals across DMs, teammates drop an invoice, screenshot, or payment link into one thread. An AP Agent with **zero payment credentials** checks the company registry, screens for cross-channel duplicates, collects corridor-specific bank details, and posts one approval card. Only after designated humans approve in person does a restricted Finance Agent execute the bank transfer, and Airwallex webhooks reconcile receipts back into both the ledger and the originating thread.
 
-![Vendor Payments Ledger](docs/screenshots/vendor-payments-ledger.png)
+![Vendor Payments ledger with synthetic demo data](docs/screenshots/vendor-payments-ledger.png)
+
+## Get started
+
+### Option 1: One-click template in Kylon (recommended)
+
+1. Open [app.kylon.io/launch/lp:agent-finance](https://app.kylon.io/launch/lp:agent-finance). One click opens a finance Room, and the agent sets it up with you one step at a time.
+2. **Connect your bank.** Airwallex, Mercury, Ramp or Brex, with a key that can only create payees and transfers.
+3. **Turn on approval at the bank.** An approval policy for API payments. Nothing runs, not even the test, until you confirm it.
+4. **Set your limit and run a $1 test.** Below your limit one approver, at or above it two. The $1 test moves no money.
+
+You end with an Accounting Agent with no bank access (the AP Agent below), a Payment Agent that holds the bank connection (the Finance Agent below), a Vendor Payments ledger and a Finance Dashboard.
+
+### Option 2: Guided setup from this repo (Kylon, Claude Code or Codex)
+
+1. [Create a Kylon workspace](https://kylon.io/?utm_source=github&utm_medium=referral&utm_campaign=self-driving-finance) (or open an existing one).
+2. Download this repo and add the four folders under `skills/` as workspace Skills (`install-finance`, `self-driving-finance-practice`, `vendor-payments-template-source`, and `creator-payments-template-source`).
+3. In the Room where AP should run, tell your Agent:
+   > `"Set up our vendor and creator payments with the install-finance skill."`
+4. The Agent runs a structured four-phase setup:
+   - **Ask**: sends three short interactive cards covering modules, paying entities, brand name, approvers, thresholds, payment rails, and Automation schedules.
+   - **Design**: summarizes the complete architecture and security boundaries on one approval card. Nothing is created, connected, or scheduled until you approve.
+   - **Build Apps and Roles**: configures `#vendor-payment` (and optional `#creator-payments`), separates the zero-credential AP Agent from the restricted Finance Agent, deploys both generic white-label Apps with empty databases, and connects only a banking **sandbox** at this stage.
+   - **Build and Rehearse Workflows**: creates each Automation from `code/automations/`, runs every one in `DRY_RUN=1` first so you inspect zero-write logs (counts only, no payee data), and switches to `DRY_RUN=0` only after your sign-off.
+   - **Go live**: after a full sandbox rehearsal, a finance owner confirms the scoped API key and the bank-side approval workflow on the **Bank Approval card**, then approves a separate **Go-Live card**. Only then is the live bank account connected.
+
+Prefer to wire it by hand? See [docs/manual-setup.md](docs/manual-setup.md).
 
 ## What this repo gives you
 
@@ -46,7 +80,11 @@ Instead of pasting invoices into spreadsheets and chasing approvals across DMs, 
 
 ```text
 .
-├── docs/screenshots/                              # 2x screenshots captured from synthetic test Apps
+├── docs/
+│   ├── intro.jpg                                  # Video thumbnail (links to the YouTube intro)
+│   ├── manual-setup.md                            # Step-by-step manual setup, if you skip the guided install
+│   ├── testing.md                                 # Local checks and what has been tested
+│   └── screenshots/                               # 2x screenshots captured from synthetic test Apps
 ├── skills/
 │   ├── install-finance/
 │   │   ├── SKILL.md                               # 4-phase guided setup (Ask, Design, Build Apps, Build Workflows)
@@ -73,75 +111,9 @@ Instead of pasting invoices into spreadsheets and chasing approvals across DMs, 
 └── .github/workflows/ci.yml                       # Runs unit tests, contract validation, and strict tsc
 ```
 
-## Set it up for your team or client
+## Tests
 
-### Guided setup with an Agent (recommended)
-
-1. [Create a Kylon workspace](https://kylon.io/?utm_source=github&utm_medium=referral&utm_campaign=self-driving-finance) (or open an existing one).
-2. Download this repo and add the four folders under `skills/` as workspace Skills (`install-finance`, `self-driving-finance-practice`, `vendor-payments-template-source`, and `creator-payments-template-source`).
-3. In the Room where AP should run, tell your Agent:
-   > `"Set up our vendor and creator payments with the install-finance skill."`
-4. The Agent runs a structured four-phase setup:
-   - **Ask**: sends three short interactive cards covering modules, paying entities, brand name, approvers, thresholds, payment rails, and Automation schedules.
-   - **Design**: summarizes the complete architecture and security boundaries on one approval card. Nothing is created, connected, or scheduled until you approve.
-   - **Build Apps and Roles**: configures `#vendor-payment` (and optional `#creator-payments`), separates the zero-credential AP Agent from the restricted Finance Agent, deploys both generic white-label Apps with empty databases, and connects only a banking **sandbox** at this stage.
-   - **Build and Rehearse Workflows**: creates each Automation from `code/automations/`, runs every one in `DRY_RUN=1` first so you inspect zero-write logs (counts only, no payee data), and switches to `DRY_RUN=0` only after your sign-off.
-   - **Go live**: after a full sandbox rehearsal, a finance owner confirms the scoped API key and the bank-side approval workflow on the **Bank Approval card**, then approves a separate **Go-Live card**. Only then is the live bank account connected.
-
-### Manual setup summary
-
-1. **Create your rooms and two separate agents**
-   - Create `#vendor-payment` (AP team + approvers + AP Agent + restricted Finance Agent) and optionally `#creator-payments` for creator campaigns.
-   - Keep the Finance Agent restricted so only authorized approvers can trigger transfers. Give the AP Agent zero banking credentials.
-2. **Deploy both Kylon custom Apps**
-   - Follow `skills/vendor-payments-template-source/SKILL.md` to deploy Vendor Payments as a private Kylon custom App and configure:
-     - `PAYMENT_APPROVERS_JSON` (for example `{"user_id1":"Approver 1","user_id2":"Approver 2"}`, matching `^user_[A-Za-z0-9]+$`)
-     - `AP_AGENT_ID`, `FINANCE_AGENT_ID`, `AP_REMINDER_USER_ID`
-     - `NEXT_PUBLIC_BRAND_NAME`, `NEXT_PUBLIC_KYLON_WORKSPACE_ID`, `NEXT_PUBLIC_KYLON_ROOM_ID`, `NEXT_PUBLIC_ENTITY_US_LABEL`, `NEXT_PUBLIC_ENTITY_INTL_LABEL`
-   - Follow `skills/creator-payments-template-source/SKILL.md` to deploy Creator Payments as a public Kylon custom App (post submissions are visible to workspace members; full payout details only to `PAYMENT_ADMIN_IDS`) and configure:
-     - `PAYMENT_ADMIN_IDS`, `NEXT_PUBLIC_BRAND_NAME`, `NEXT_PUBLIC_BILL_TO_NAME`, `NEXT_PUBLIC_CREATOR_SUPPORT_EMAIL`, `LAUNCH_POST_IDS`
-3. **Install the Skill and Room Guideline**
-   - Install `skills/self-driving-finance-practice/` on your AP Agent and copy the approval rules from `references/approval-and-routing.md` into your `#vendor-payment` room guideline.
-4. **Connect a banking sandbox only**
-   - Connect the sandbox / test-mode account of Airwallex (or your payout provider) exclusively to the Finance Agent. No live account yet.
-5. **Deploy the Automations in `DRY_RUN` first**
-   - Follow `skills/install-finance/references/workflow-setup.md` to replace every `__PLACEHOLDER__` in `code/automations/*.ts`.
-   - Leave `DRY_RUN=1` (the default) for the first run, inspect logs to confirm expected counts and zero unwanted writes, then switch to `DRY_RUN=0`.
-6. **Go live last**
-   - After the sandbox rehearsal passes, verify that the Finance Agent's API key is scoped to the APIs it needs and that the bank's transfer approval workflow covers API-initiated transfers at or above your set amount, get a separate go-live approval from a finance owner, then connect the live account to the Finance Agent only.
-
-## Local checks
-
-```bash
-# 1. Vendor Payments App (92 unit tests + contract/type check)
-cd skills/vendor-payments-template-source
-pnpm install --frozen-lockfile
-KYLON_TEMPLATE_ALLOW_APP_ID_PLACEHOLDER=1 pnpm test
-KYLON_TEMPLATE_ALLOW_APP_ID_PLACEHOLDER=1 pnpm validate:push
-
-# 2. Creator Payments App (71 unit tests + contract/type check)
-cd ../creator-payments-template-source
-pnpm install --frozen-lockfile
-pnpm test
-KYLON_TEMPLATE_ALLOW_APP_ID_PLACEHOLDER=1 pnpm validate:push
-
-# 3. Automation templates (strict tsc + 5 unit tests)
-cd ../..
-./skills/vendor-payments-template-source/node_modules/.bin/tsc -p skills/self-driving-finance-practice/tsconfig.json --noEmit
-NODE_PATH=skills/self-driving-finance-practice/tests/stubs ./skills/vendor-payments-template-source/node_modules/.bin/tsx --test skills/self-driving-finance-practice/tests/automations.test.ts
-```
-
-## What has been tested
-
-| Component | Check performed | Result |
-|---|---|---|
-| Vendor Payments App source | `pnpm test` + `pnpm validate:push` (placeholder and real App ID) | 92/92 unit tests passed; contracts and TypeScript clean |
-| Vendor Payments fresh test App | Rebuilt from this package in Kylon; 19 end-to-end API checks through preview API only (small/large approval thresholds, 403 agent-approval block, legacy entity rejection, monotonic `event_at` Airwallex webhook updates, stale ignore, post-`PAID` reversal, 409 conflict guard) | 19/19 checks passed on synthetic data |
-| Creator Payments App source | `pnpm test` + `pnpm validate:push` | 71/71 unit tests passed; contracts and TypeScript clean |
-| Creator Payments fresh test App | Rebuilt from this package in Kylon; 10 end-to-end API checks through preview API only (US ACH, India PayPal invoice, Stripe invoice, 422 India bank-transfer block, 422 `paypal.me` block, 422 non-India PayPal block, live X post link, status update) | 10/10 checks passed on synthetic data |
-| Automation templates (`code/automations/*.ts`) | Strict `tsc --noEmit` + unit tests + read-only `DRY_RUN` against live workspace ledgers (0 writes) | Strict type-check clean; 5/5 unit tests passed; read-only dry run verified on live open/mismatch and creator record schemas |
-| Live bank transfer execution and live signed Airwallex webhook delivery | Not executed in tests (no live money moved and no real bank credentials included) | Verify in Airwallex sandbox first, with API-initiated transfers routed through the Airwallex approval workflow before live rollout |
-| Live company-card Stripe / PayPal checkout | Not automated by design (human cardholder step) | Verify manually on a capped corporate card |
+Both Apps and the Automation templates ship with unit tests, contract checks and strict type checks, and each App was rebuilt from this package and checked end to end on synthetic data. Commands and results: [docs/testing.md](docs/testing.md).
 
 ## Related Kylon open-source systems
 
