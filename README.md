@@ -2,7 +2,7 @@
 
 Accounts payable and creator payouts run by AI agents. People approve, the bank enforces the limits.
 
-[![Watch the 38-second intro to Self-driving Finance on YouTube](docs/intro.jpg)](https://www.youtube.com/watch?v=TPJMwROwlxE)
+[![Watch the 38-second intro to Self-driving Finance on YouTube](docs/intro.gif)](https://www.youtube.com/watch?v=TPJMwROwlxE)
 
 Watch the [38-second intro on YouTube](https://www.youtube.com/watch?v=TPJMwROwlxE).
 
@@ -81,7 +81,7 @@ Prefer to wire it by hand? See [docs/manual-setup.md](docs/manual-setup.md).
 ```text
 .
 ├── docs/
-│   ├── intro.jpg                                  # Video thumbnail (links to the YouTube intro)
+│   ├── intro.gif                                  # Intro clip from the film (links to the YouTube intro)
 │   ├── manual-setup.md                            # Step-by-step manual setup, if you skip the guided install
 │   ├── testing.md                                 # Local checks and what has been tested
 │   └── screenshots/                               # 2x screenshots captured from synthetic test Apps
