@@ -2,9 +2,9 @@
 
 Accounts payable and creator payouts run by AI agents. People approve, the bank enforces the limits.
 
-[![Watch the 38-second intro to Self-driving Finance on YouTube](docs/intro.gif)](https://www.youtube.com/watch?v=TPJMwROwlxE)
+[![Watch the 38-second intro to Self-driving Finance on YouTube](docs/intro.gif)](https://www.youtube.com/watch?v=Am8jFYcBjF0)
 
-Watch the [38-second intro on YouTube](https://www.youtube.com/watch?v=TPJMwROwlxE).
+Watch the [38-second intro on YouTube](https://www.youtube.com/watch?v=Am8jFYcBjF0).
 
 [![New to Kylon: sign up with the Finance template](https://img.shields.io/badge/New_to_Kylon-111111?style=for-the-badge)](https://app.kylon.io/sign-up?redirect=/launch/lp:agent-finance) [![Use with Kylon: guided setup in your workspace](https://img.shields.io/badge/Use_with_Kylon-555555?style=for-the-badge)](#option-2-guided-setup-in-your-kylon-workspace)
 
