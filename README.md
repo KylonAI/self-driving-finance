@@ -10,9 +10,6 @@ Watch the [38-second intro on YouTube](https://www.youtube.com/watch?v=TPJMwROwl
 
 An open-source accounts payable (AP) and creator payout operating system for [Kylon](https://kylon.io?utm_source=github&utm_medium=referral&utm_campaign=self-driving-finance), with Skills also installable in Claude Code and Codex.
 
-> [!NOTE]
-> Built for [Kylon](https://kylon.io?utm_source=github&utm_medium=referral&utm_campaign=self-driving-finance), where the Apps, Automations and agents install in one step. You don't need Kylon to use the design: [`without-kylon/`](without-kylon/) has the App logic, table design, workflows and connection list to build it on your own stack.
-
 Instead of pasting invoices into spreadsheets and chasing approvals across DMs, teammates drop an invoice, screenshot, or payment link into one thread. An AP Agent with **zero payment credentials** checks the company registry, screens for cross-channel duplicates, collects corridor-specific bank details, and posts one approval card. Only after designated humans approve in person does a restricted Finance Agent execute the bank transfer, and Airwallex webhooks reconcile receipts back into both the ledger and the originating thread.
 
 ![Vendor Payments ledger with synthetic demo data](docs/screenshots/vendor-payments-ledger.png)
