@@ -6,7 +6,7 @@ Accounts payable and creator payouts run by AI agents. People approve, the bank 
 
 Watch the [38-second intro on YouTube](https://www.youtube.com/watch?v=TPJMwROwlxE).
 
-One-click setup in Kylon: [app.kylon.io/launch/lp:agent-finance](https://app.kylon.io/launch/lp:agent-finance)
+Three ways in: [sign up with the Finance template](https://app.kylon.io/launch/lp:agent-finance), [set it up in your Kylon workspace](#option-2-guided-setup-in-your-kylon-workspace), or [build it on your own stack](without-kylon/) without Kylon.
 
 An open-source accounts payable (AP) and creator payout operating system for [Kylon](https://kylon.io?utm_source=github&utm_medium=referral&utm_campaign=self-driving-finance), with Skills also installable in Claude Code and Codex.
 
@@ -16,18 +16,28 @@ Instead of pasting invoices into spreadsheets and chasing approvals across DMs, 
 
 ## Get started
 
-### Option 1: One-click template in Kylon (recommended)
+Pick the path that fits you:
 
-1. Open [app.kylon.io/launch/lp:agent-finance](https://app.kylon.io/launch/lp:agent-finance). One click opens a finance Room, and the agent sets it up with you one step at a time.
+| You are | Start here |
+|---|---|
+| New to Kylon | [Option 1](#option-1-new-to-kylon-sign-up-with-the-finance-template): sign up with the Finance template |
+| Already on Kylon | [Option 2](#option-2-guided-setup-in-your-kylon-workspace): guided setup in your workspace |
+| Not using Kylon | [Option 3](#option-3-build-it-without-kylon): the `without-kylon/` folder, to build it on your own stack |
+
+### Option 1: New to Kylon? Sign up with the Finance template
+
+1. Open [app.kylon.io/launch/lp:agent-finance](https://app.kylon.io/launch/lp:agent-finance). If you are not signed in, you land on the Kylon sign-up page first; once you sign up, the Finance template is installed in your new workspace. One click opens a finance Room, and the agent sets it up with you one step at a time.
 2. **Connect your bank.** Airwallex, Mercury, Ramp or Brex, with a key that can only create payees and transfers.
 3. **Turn on approval at the bank.** An approval policy for API payments. Nothing runs, not even the test, until you confirm it.
 4. **Set your limit and run a $1 test.** Below your limit one approver, at or above it two. The $1 test moves no money.
 
 You end with an Accounting Agent with no bank access (the AP Agent below), a Payment Agent that holds the bank connection (the Finance Agent below), a Vendor Payments ledger and a Finance Dashboard.
 
-### Option 2: Guided setup from this repo (Kylon, Claude Code or Codex)
+### Option 2: Guided setup in your Kylon workspace
 
-1. [Create a Kylon workspace](https://kylon.io/?utm_source=github&utm_medium=referral&utm_campaign=self-driving-finance) (or open an existing one).
+For teams already on Kylon, or who want to drive setup from Claude Code or Codex connected to a Kylon workspace.
+
+1. Open your Kylon workspace (new here? use Option 1 instead).
 2. Download this repo and add the four folders under `skills/` as workspace Skills (`install-finance`, `self-driving-finance-practice`, `vendor-payments-template-source`, and `creator-payments-template-source`).
 3. In the Room where AP should run, tell your Agent:
    > `"Set up our vendor and creator payments with the install-finance skill."`
@@ -38,7 +48,18 @@ You end with an Accounting Agent with no bank access (the AP Agent below), a Pay
    - **Build and Rehearse Workflows**: creates each Automation from `code/automations/`, runs every one in `DRY_RUN=1` first so you inspect zero-write logs (counts only, no payee data), and switches to `DRY_RUN=0` only after your sign-off.
    - **Go live**: after a full sandbox rehearsal, a finance owner confirms the scoped API key and the bank-side approval workflow on the **Bank Approval card**, then approves a separate **Go-Live card**. Only then is the live bank account connected.
 
-Prefer to wire it by hand? See [docs/manual-setup.md](docs/manual-setup.md).
+Prefer to wire it by hand in Kylon? See [docs/manual-setup.md](docs/manual-setup.md).
+
+### Option 3: Build it without Kylon
+
+Don't want to use Kylon? The [`without-kylon/`](without-kylon/) folder lays out the whole system so you can rebuild it on your own database, web framework, chat tool and agent runtime:
+
+- [README](without-kylon/README.md): how the system fits together, table design diagrams, roles and build order.
+- [apps.md](without-kylon/apps.md): App logic. Both Apps, every page, every table with its key fields, status machines and the approval rule.
+- [workflows.md](without-kylon/workflows.md): workflow design. Trigger, steps, output and idempotency key for each of the six workflows.
+- [connections.md](without-kylon/connections.md): connection list. Every outside service, who holds the credential and the narrowest access it needs.
+
+The SQL in `skills/*/db/migrations/` runs as is on any Postgres 14+, and the practice Skill in `skills/self-driving-finance-practice/` (approval rules, 14 bank corridors, payment pitfalls) works with any agent.
 
 ## What this repo gives you
 
