@@ -6,7 +6,9 @@ Accounts payable and creator payouts run by AI agents. People approve, the bank 
 
 Watch the [38-second intro on YouTube](https://www.youtube.com/watch?v=TPJMwROwlxE).
 
-**[Sign up with the Finance template](https://app.kylon.io/sign-up?redirect=/launch/lp:agent-finance)** · [Set up in your Kylon workspace](#option-2-guided-setup-in-your-kylon-workspace) · [Build it without Kylon](without-kylon/)
+[![New to Kylon: sign up with the Finance template](https://img.shields.io/badge/New_to_Kylon-111111?style=for-the-badge)](https://app.kylon.io/sign-up?redirect=/launch/lp:agent-finance) [![Use with Kylon: guided setup in your workspace](https://img.shields.io/badge/Use_with_Kylon-555555?style=for-the-badge)](#option-2-guided-setup-in-your-kylon-workspace)
+
+<sub>Not using Kylon? <a href="without-kylon/">Build it without Kylon</a></sub>
 
 An open-source accounts payable (AP) and creator payout operating system for [Kylon](https://kylon.io?utm_source=github&utm_medium=referral&utm_campaign=self-driving-finance), with Skills also installable in Claude Code and Codex.
 
