@@ -158,8 +158,8 @@ Kylon is the fastest way to run Self-Driving Finance, but it is not required. Th
 - [KylonAI/self-driving-growth](https://github.com/KylonAI/self-driving-growth): growth, launch, creator ops, ads, and reporting suite
 - [KylonAI/self-driving-seo](https://github.com/KylonAI/self-driving-seo): Find, Draft, Publish, and Watch SEO operating loop
 
-License: [MIT](LICENSE)
-
 ## Bring Antigravity CLI (`agy`) or your own coding agent
 
 Every workflow in this repository works with hosted Kylon agents and with local CLI agents you already run, including [Google Antigravity CLI (`agy`)](https://kylon.io/bring-your-own-agent/antigravity-cli), Claude Code, and Codex. Connect your local agent through `Invite your agent` to keep your local files and provider subscription on your machine while teammates @mention and approve its work in shared Kylon rooms. See the [Antigravity CLI setup docs](https://docs.kylon.io/agents/antigravity-cli).
+
+License: [MIT](LICENSE)
