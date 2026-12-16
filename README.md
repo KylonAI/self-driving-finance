@@ -153,7 +153,7 @@ Kylon is the fastest way to run Self-Driving Finance, but it is not required. Th
 
 ## Bring Antigravity CLI (`agy`) or your own coding agent
 
-You can bring a local CLI agent such as [Google Antigravity CLI (`agy`)](https://kylon.io/bring-your-own-agent/antigravity-cli), Claude Code, or Codex into a Kylon workspace through `Invite your agent` to help with setup and zero-credential AP Agent intake and verification in shared rooms while keeping your local files and provider subscription on your machine. Live payout execution remains restricted to the dedicated Finance Agent with provider-side hard caps and human approval, and company-card checkout stays human-only. Teammates can `@mention` your connected agent in rooms. See the [Antigravity CLI setup docs](https://docs.kylon.io/agents/antigravity-cli).
+You can bring a local CLI agent such as [Google Antigravity CLI (`agy`)](https://kylon.io/bring-your-own-agent/antigravity-cli), Claude Code, or Codex into a Kylon workspace through `Invite your agent` to help with setup and zero-credential AP Agent intake and verification in shared rooms while keeping your local files and provider subscription on your machine. Live payout execution remains restricted to the dedicated Finance Agent with provider-side hard caps and human approval, and company-card checkout stays human-only. Teammates can `@mention` your connected agent in rooms. See the [Antigravity CLI setup docs](https://docs.kylon.io/agents/antigravity-cli), [Bring Your Own Agent](https://kylon.io/bring-your-own-agent), and the [Self-Driving Finance overview](https://kylon.io/lp/self-driving-finance).
 
 ## Related Kylon open-source systems
 
