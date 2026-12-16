@@ -3,16 +3,17 @@ import {useState} from "react";
 import {useMutation} from "@tanstack/react-query";
 import {Button} from "@/components/ui/button";
 import {readApi} from "@/lib/vendor/client";
-import {APPROVERS,type ApprovalState} from "@/lib/payments/approval-rules";
+import type {ApprovalState} from "@/lib/payments/approval-rules";
 import type {Payment,Viewer} from "@/lib/payments/schema";
 
-const names=(ids:string[])=>ids.map(id=>APPROVERS[id]??"someone").join(" and ");
 // One line on where the approval stands: who still needs to approve, or who did.
 export function approvalLine(state:ApprovalState|null|undefined,short=false){
  if(!state) return "";
+ const names=(ids:string[],join=" and ")=>ids.map(id=>state.names[id]??"someone").join(join);
+ if(!Object.keys(state.names).length) return "Approvers not set yet";
  if(state.complete) return `Approved by ${names(state.approved_by)}`;
  if(state.needed===1) return "Needs 1 approver";
- if(state.approved_by.length) return short?`${names(state.approved_by)} ✓ · needs ${names(state.waiting_for)}`:`${names(state.approved_by)} approved · waiting for ${names(state.waiting_for)}`;
+ if(state.approved_by.length) return short?`${names(state.approved_by)} ✓ · needs ${names(state.waiting_for," or ")}`:`${names(state.approved_by)} approved · waiting for ${names(state.waiting_for," or ")}`;
  return "Needs 2 approvers";
 }
 // The viewer can still approve when the request waits for approval and their approval is not in yet.

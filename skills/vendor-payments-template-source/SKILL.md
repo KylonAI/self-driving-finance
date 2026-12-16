@@ -1,6 +1,6 @@
 ---
 name: vendor-payments-template-source
-description: Source code of the generic white-label Vendor Payments Kylon custom App (11 schema migrations, 21 documented API routes, external vendor intake form, private AP inbox, payment request ledger, in-person threshold approval controls, and idempotent Airwallex webhook reconciliation) plus the exact steps to deploy it into a Room with an empty database. Use together with the install-finance skill after the team approves the setup plan.
+description: Source code of the generic white-label Vendor Payments Kylon custom App (12 schema migrations, 22 documented API routes, external vendor intake form, private AP inbox, payment request ledger, in-person threshold approval controls, and idempotent Airwallex webhook reconciliation) plus the exact steps to deploy it into a Room with an empty database. Use together with the install-finance skill after the team approves the setup plan.
 ---
 
 # Vendor Payments Template Source
@@ -29,7 +29,7 @@ The Next.js App source sits directly in this directory (`app/`, `components/`, `
    - `NEXT_PUBLIC_KYLON_WORKSPACE_ID` and `NEXT_PUBLIC_KYLON_ROOM_ID`: current workspace and AP Room IDs for deep links
    - `NEXT_PUBLIC_ENTITY_US_LABEL` and `NEXT_PUBLIC_ENTITY_INTL_LABEL`: display names for your two paying entities (or leave one label matching your single entity)
    - Optional: `FIN_INTAKE_WEBHOOK_URL` (Finance Agent handoff webhook URL if using automated webhook handoff) and `NEXT_PUBLIC_VENDOR_INTAKE_THREAD_URL` (optional vendor-intake discussion link shown on `/inbox/[id]`)
-   - If the approved setup plan uses a dual-approval threshold other than the USD 1,000 default, update `ONE_APPROVAL_UNDER_USD` in `lib/payments/approval-rules.ts` before validating and pushing.
+   - Approvers and the dual-approval limit can also be saved after the App is live, with `PUT /api/settings/approval` or on the App's Settings page. Saved settings replace `PAYMENT_APPROVERS_JSON`, `AP_AGENT_ID` and the USD 1,000 default. An Agent can save them once, from what a person answered; after that only an approver can change them, in the App itself.
 5. Run `pnpm install --frozen-lockfile`, then run tests and push validation with this App's real ID and URL from `app show`: `KYLON_APP_ID=<app_id> KYLON_APP_BASE_URL=<app_url> pnpm test` and `KYLON_APP_ID=<app_id> KYLON_APP_BASE_URL=<app_url> pnpm validate:push`. Fix any validation errors without weakening approval guards or migration checksums.
 6. Push the draft (`app push`) and wait for the preview deployment to reach `READY`. Confirm the database starts empty (`db/migrations/` creates tables only; zero real records).
 7. Share the draft link with the human owner for review and publishing (never auto-publish without human confirmation). Keep visibility **private** (Room members only; `/vendor` handles external submissions safely through its public form route when enabled).
