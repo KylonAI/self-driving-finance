@@ -4,8 +4,9 @@ import { queryRows, type DbParam } from "@/lib/db";
 import { decodeDatabaseInstant } from "@/lib/time/adapters/database";
 import { HttpError, type PaymentViewer } from "@/lib/vendor/auth";
 import { entityLabels, money, refLabel, statusLabels, type Entity, type Payment } from "@/lib/payments/schema";
-import { APPROVERS, AP_AGENT_ID, approvalMessage, approvalState, isApprover, rejectionMessage, type ApprovalRecord, type ApprovalState } from "@/lib/payments/approval-rules";
+import { approvalMessage, approvalState, isApprover, rejectionMessage, type ApprovalRecord, type ApprovalSettings, type ApprovalState } from "@/lib/payments/approval-rules";
 import { getPayment } from "@/lib/payments/server";
+import { approvalSettings } from "@/lib/payments/settings";
 
 const WORKSPACE = process.env.KYLON_WORKSPACE_ID || "__WORKSPACE_ID__";
 const ROOM = process.env.KYLON_ROOM_ID || "__VENDOR_PAYMENT_ROOM_ID__";
@@ -14,7 +15,7 @@ const APP = process.env.KYLON_APP_ID || "__VENDOR_PAYMENTS_APP_ID__";
 // Only the live App posts approvals to the AP Agent. Previews record them as suppressed, so trying
 // the buttons there can never start a real payment.
 function liveEnvironment() {
- return process.env.VERCEL_ENV === "production" && !WORKSPACE.startsWith("__") && !ROOM.startsWith("__") && !APP.startsWith("__") && !AP_AGENT_ID.startsWith("__");
+ return process.env.VERCEL_ENV === "production" && !WORKSPACE.startsWith("__") && !ROOM.startsWith("__") && !APP.startsWith("__");
 }
 
 const newApprovalId = () => `apr_${randomUUID().replace(/-/g, "").slice(0, 16)}`;
@@ -50,19 +51,23 @@ export async function approvalRecords(paymentIds: string[]): Promise<Map<string,
  }
  return out;
 }
-export function stateOf(p: Payment, records: ApprovalRecord[]): ApprovalState {
+export function stateOf(p: Payment, records: ApprovalRecord[], settings: ApprovalSettings): ApprovalState {
  const snap = snapshotOf(p);
- return approvalState(p.amount, p.currency, snap ? snapshotSha(snap) : null, records);
+ return approvalState(p.amount, p.currency, snap ? snapshotSha(snap) : null, records, settings);
 }
 // Approval progress for the requests that are, or were just, waiting for approval.
 export async function approvalStates(payments: Payment[]): Promise<Map<string, ApprovalState>> {
  const relevant = payments.filter(p => p.status === "awaiting_approval" || p.status === "approved");
- const records = await approvalRecords(relevant.map(p => p.id));
- return new Map(relevant.map(p => [p.id, stateOf(p, records.get(p.id) ?? [])]));
+ if (!relevant.length) return new Map();
+ const [records, settings] = await Promise.all([approvalRecords(relevant.map(p => p.id)), approvalSettings()]);
+ return new Map(relevant.map(p => [p.id, stateOf(p, records.get(p.id) ?? [], settings)]));
 }
 
-function approverOnly(viewer: PaymentViewer) {
- if (!viewer.human || viewer.delegated || !isApprover(viewer.actor)) throw new HttpError(403, "Only designated approvers can approve or reject payments, and only in the App itself.");
+async function approverOnly(viewer: PaymentViewer): Promise<ApprovalSettings> {
+ const settings = await approvalSettings();
+ if (!settings.configured) throw new HttpError(403, "No approvers are set yet. Set them in the App's approval settings first.");
+ if (!viewer.human || viewer.delegated || !isApprover(settings, viewer.actor)) throw new HttpError(403, "Only designated approvers can approve or reject payments, and only in the App itself.");
+ return settings;
 }
 function onlyFields(input: Record<string, unknown>, allowed: string[]) {
  const unknown = Object.keys(input).filter(k => !allowed.includes(k));
@@ -78,7 +83,7 @@ function shortText(value: unknown, key: string, max: number, required: boolean) 
 }
 // The request the approver looked at must still be the request in the database.
 async function loadForDecision(viewer: PaymentViewer, id: string, input: Record<string, unknown>) {
- approverOnly(viewer);
+ const settings = await approverOnly(viewer);
  const found = await getPayment(id);
  if (!found) throw new HttpError(404, "Payment request not found.");
  const p = found.payment;
@@ -88,7 +93,7 @@ async function loadForDecision(viewer: PaymentViewer, id: string, input: Record<
  if (p.airwallex_transfer_id) throw new HttpError(409, `${ref} is already linked to an Airwallex transfer; nothing was recorded.`);
  const snap = snapshotOf(p);
  if (!snap) throw new HttpError(409, `${ref} has no amount yet; nothing was recorded.`);
- return { p, ref, snap, sha: snapshotSha(snap) };
+ return { p, ref, snap, sha: snapshotSha(snap), settings };
 }
 // Matches the request row only while it still has exactly these details.
 const SAME_DETAILS = "p.payee = ? AND p.amount = ?::numeric AND p.currency = ? AND p.paying_entity IS NOT DISTINCT FROM ? AND p.rail IS NOT DISTINCT FROM ?";
@@ -98,7 +103,7 @@ const describe = (p: Payment, s: Snapshot) => ({ payee: p.payee, amount: money(s
 export async function approvePayment(request: Request, viewer: PaymentViewer, actorLabel: string, id: string, input: Record<string, unknown>) {
  onlyFields(input, ["expected_updated_at", "note"]);
  const note = shortText(input.note, "Note", 1000, false);
- const { p, ref, snap, sha } = await loadForDecision(viewer, id, input);
+ const { p, ref, snap, sha, settings } = await loadForDecision(viewer, id, input);
  const approvalId = newApprovalId();
  let inserted: Record<string, unknown>[];
  try {
@@ -112,22 +117,23 @@ export async function approvePayment(request: Request, viewer: PaymentViewer, ac
  }
  if (!inserted.length) throw new HttpError(409, `${ref} changed while you were approving it. Reload and check it again; nothing was recorded.`);
  const records = (await approvalRecords([id])).get(id) ?? [];
- const state = approvalState(p.amount, p.currency, sha, records);
- const name = APPROVERS[viewer.actor];
+ const state = approvalState(p.amount, p.currency, sha, records, settings);
+ const name = settings.approvers[viewer.actor];
  if (!state.complete) {
-  const waiting = state.waiting_for.map(w => APPROVERS[w]).join(" and ");
+  const waiting = state.waiting_for.map(w => settings.approvers[w]).join(" and ");
   await queryRows(`INSERT INTO payment_request_events (id,payment_id,kind,from_status,to_status,note,actor) VALUES (?, ?, 'approval', 'awaiting_approval', 'awaiting_approval', ?, ?) RETURNING id`,
    [newEventId(), id, [`Approved by ${name} in Vendor Payments (${state.approved_by.length} of ${state.needed}); waiting for ${waiting}`, note].filter(Boolean).join(". "), actorLabel]);
   return { completed: false, state };
  }
- const text = approvalMessage({ ref, ...describe(p, snap), approvalId, approvers: state.approved_by.map(a => APPROVERS[a]) });
+ const text = approvalMessage({ ref, ...describe(p, snap), approvalId, approvers: state.approved_by.map(a => settings.approvers[a]) });
+ // Only under the settings it was judged by: a limit or approver changed meanwhile means judging again.
  // Exactly one approval moves the request to Approved, even if two approvers finish at once.
  const done = await queryRows(`WITH upd AS (UPDATE payment_requests p SET status = 'approved', next_step = ?, updated_by = ?, updated_at = now()
-    WHERE p.id = ? AND p.status = 'awaiting_approval' AND p.airwallex_transfer_id IS NULL AND ${SAME_DETAILS} RETURNING p.id, p.thread_root_id),
+    WHERE p.id = ? AND p.status = 'awaiting_approval' AND p.airwallex_transfer_id IS NULL AND ${SAME_DETAILS} AND COALESCE((SELECT version FROM approval_settings WHERE id = 1), 0) = ?::int RETURNING p.id, p.thread_root_id),
    apr AS (UPDATE payment_approvals a SET handoff_state = 'pending', handoff_text = ?, handoff_thread_root_id = (SELECT thread_root_id FROM upd) WHERE a.id = ? AND EXISTS (SELECT 1 FROM upd) RETURNING a.id)
   INSERT INTO payment_request_events (id,payment_id,kind,from_status,to_status,note,actor)
   SELECT ?, upd.id, 'approval', 'awaiting_approval', 'approved', ?, ? FROM upd RETURNING payment_id`,
-  [`Approved in Vendor Payments by ${state.approved_by.map(a => APPROVERS[a]).join(" and ")}; AP Agent hands it to the Finance Agent.`, actorLabel, id, ...detailParams(snap),
+  [`Approved in Vendor Payments by ${state.approved_by.map(a => settings.approvers[a]).join(" and ")}; AP Agent hands it to the Finance Agent.`, actorLabel, id, ...detailParams(snap), settings.version,
    text, approvalId, newEventId(), [`Approved by ${name} in Vendor Payments (${state.approved_by.length} of ${state.needed})`, note].filter(Boolean).join(". "), actorLabel]);
  if (!done.length) return { completed: false, state };
  await deliverApprovalHandoff(request, approvalId);
@@ -137,9 +143,9 @@ export async function approvePayment(request: Request, viewer: PaymentViewer, ac
 export async function rejectPayment(request: Request, viewer: PaymentViewer, actorLabel: string, id: string, input: Record<string, unknown>) {
  onlyFields(input, ["expected_updated_at", "reason"]);
  const reason = shortText(input.reason, "Reason", 1000, true)!;
- const { p, ref, snap, sha } = await loadForDecision(viewer, id, input);
+ const { p, ref, snap, sha, settings } = await loadForDecision(viewer, id, input);
  const approvalId = newApprovalId();
- const name = APPROVERS[viewer.actor];
+ const name = settings.approvers[viewer.actor];
  const text = rejectionMessage({ ref, payee: p.payee, amount: money(snap.amount, snap.currency), reason, approvalId });
  const rows = await queryRows(`WITH upd AS (UPDATE payment_requests p SET status = 'needs_info', next_step = ?, updated_by = ?, updated_at = now()
     WHERE p.id = ? AND p.status = 'awaiting_approval' AND p.airwallex_transfer_id IS NULL AND ${SAME_DETAILS} RETURNING p.id, p.thread_root_id),
@@ -161,7 +167,8 @@ export async function deliverApprovalHandoff(request: Request, approvalId: strin
  try {
   const [row] = await queryRows(`SELECT a.id, a.payment_id, a.handoff_text, a.handoff_thread_root_id FROM payment_approvals a WHERE a.id = ? AND a.handoff_text IS NOT NULL`, [approvalId]);
   if (!row) return;
-  if (!liveEnvironment()) {
+  const agentId = (await approvalSettings()).ap_agent_id;
+  if (!liveEnvironment() || !agentId) {
    await queryRows("UPDATE payment_approvals SET handoff_state = 'suppressed', handoff_at = now() WHERE id = ? AND handoff_state = 'pending' RETURNING id", [approvalId]);
    return;
   }
@@ -179,7 +186,7 @@ export async function deliverApprovalHandoff(request: Request, approvalId: strin
   try {
    const response = await fetch(`${base}/api/build-apps/${APP}/actions/room/agent-tasks`, {
     method: "POST", headers: { cookie, "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ client_request_id: approvalId, agent_id: AP_AGENT_ID, text: row.handoff_text, ...(thread ? { thread_root_id: thread } : {}) }),
+    body: JSON.stringify({ client_request_id: approvalId, agent_id: agentId, text: row.handoff_text, ...(thread ? { thread_root_id: thread } : {}) }),
     cache: "no-store", signal: AbortSignal.timeout(10000),
    });
    if (!response.ok) {
@@ -202,10 +209,10 @@ export async function deliverApprovalHandoff(request: Request, approvalId: strin
 
 // Posts a failed approval again. Only the person who approved can, so the message stays theirs.
 export async function retryApprovalHandoff(request: Request, viewer: PaymentViewer, id: string) {
- approverOnly(viewer);
+ const settings = await approverOnly(viewer);
  const [row] = await queryRows(`SELECT id, approver_id, handoff_state FROM payment_approvals WHERE payment_id = ? AND handoff_state IS NOT NULL ORDER BY created_at DESC, id DESC LIMIT 1`, [id]);
  if (!row) throw new HttpError(404, "Nothing to send for this request.");
- if (row.approver_id !== viewer.actor) throw new HttpError(403, `Only ${APPROVERS[String(row.approver_id)] ?? "the approver"} can send this approval again.`);
+ if (row.approver_id !== viewer.actor) throw new HttpError(403, `Only ${settings.approvers[String(row.approver_id)] ?? "the approver"} can send this approval again.`);
  if (!["failed", "pending", "sending"].includes(String(row.handoff_state))) throw new HttpError(409, row.handoff_state === "sent" ? "Already posted in the thread." : "This version does not post approvals.");
  await deliverApprovalHandoff(request, String(row.id));
 }

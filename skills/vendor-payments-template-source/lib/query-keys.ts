@@ -6,4 +6,5 @@ export const queryKeys = {
  submissionPayments: (submissionId:string) => ["payments","submission",submissionId] as const,
  payment: (id:string) => ["payments","detail",id] as const,
  me: () => ["me"] as const,
+ approvalSettings: () => ["settings","approval"] as const,
 };

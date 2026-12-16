@@ -34,7 +34,7 @@ export async function requireRoomMember(request: Request): Promise<string> { ret
 // The App is visible to this workspace only, so any signed-in caller is a workspace member.
 // Everyone may file payment requests and follow their own; the vendor-payment Room
 // roster decides who sees and works on everyone's requests.
-export type PaymentViewer = {actor:string; member:boolean; human:boolean; delegated:boolean; names:Map<string,string>};
+export type PaymentViewer = {actor:string; member:boolean; human:boolean; delegated:boolean; names:Map<string,string>; people:Map<string,string>; agents:Set<string>};
 export async function paymentViewer(request: Request): Promise<PaymentViewer> {
  const {actorId: actor, delegated} = requestActor(request);
  if (!actor) throw new HttpError(401, "Sign in to Kylon.");
@@ -43,6 +43,9 @@ export async function paymentViewer(request: Request): Promise<PaymentViewer> {
  const human = actor.startsWith("user_");
  // Agents outside the Room may only act for a person in a live turn.
  if (!member && !human) throw new HttpError(403, "Ask on behalf of a person, or from the vendor-payment Room.");
- return {actor, member, human, delegated, names: rosterNames(members)};
+ const names = rosterNames(members);
+ const people = new Map(members.flatMap(m => m.userId?.startsWith("user_") ? [[m.userId, names.get(m.userId) ?? "Room member"] as [string,string]] : []));
+ const agents = new Set(members.flatMap(m => m.agentDefId ? [m.agentDefId] : []));
+ return {actor, member, human, delegated, names, people, agents};
 }
 export function errorResponse(error: unknown) { if (!(error instanceof HttpError)) console.warn("vendor_api_error", {code:(error as {code?:string})?.code ?? null, name:error instanceof Error ? error.name : typeof error}); return Response.json({error: error instanceof HttpError ? error.message : "We could not complete this request. Please try again."}, {status:error instanceof HttpError ? error.status : 503, headers:{"Cache-Control":"no-store"}}); }
