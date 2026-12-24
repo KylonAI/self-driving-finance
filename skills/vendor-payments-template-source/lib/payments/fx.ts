@@ -28,17 +28,23 @@ async function usdRates(): Promise<Rates> {
  return cache;
 }
 
+export interface UsdConverter { rate_date: string; rate_source: "ecb" | "fixed"; toUsd(amount: string, currency: string): number | null }
+export async function usdConverter(): Promise<UsdConverter> {
+ const rates = await usdRates();
+ return { rate_date: rates.date, rate_source: rates.source, toUsd: (amount, currency) => rates.perUsd[currency] ? Number(amount) / rates.perUsd[currency] : null };
+}
+
 export interface UsdTotals { paid: string; open: string; converted: string[]; unconverted: string[]; rate_date: string; rate_source: "ecb" | "fixed" }
 export async function usdTotals(totals: { currency: string; paid: string; open: string }[]): Promise<UsdTotals> {
- const rates = await usdRates();
+ const { toUsd, rate_date, rate_source } = await usdConverter();
  let paid = 0, open = 0;
  const converted: string[] = [], unconverted: string[] = [];
  for (const t of totals) {
-  const perUsd = rates.perUsd[t.currency];
-  if (!perUsd) { unconverted.push(t.currency); continue; }
-  paid += Number(t.paid) / perUsd;
-  open += Number(t.open) / perUsd;
+  const paidUsd = toUsd(t.paid, t.currency), openUsd = toUsd(t.open, t.currency);
+  if (paidUsd === null || openUsd === null) { unconverted.push(t.currency); continue; }
+  paid += paidUsd;
+  open += openUsd;
   if (t.currency !== "USD" && (Number(t.paid) > 0 || Number(t.open) > 0)) converted.push(t.currency);
  }
- return { paid: paid.toFixed(2), open: open.toFixed(2), converted, unconverted, rate_date: rates.date, rate_source: rates.source };
+ return { paid: paid.toFixed(2), open: open.toFixed(2), converted, unconverted, rate_date, rate_source };
 }

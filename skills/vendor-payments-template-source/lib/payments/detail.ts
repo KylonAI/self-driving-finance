@@ -3,6 +3,7 @@ import { HttpError, type PaymentViewer } from "@/lib/vendor/auth";
 import { actorIds, actorName, eventsForRequester, forRequester, getPayment, memberNames, withNames } from "@/lib/payments/server";
 import { latestHandoff } from "@/lib/payments/handoff";
 import { approvalRecords, stateOf } from "@/lib/payments/approvals";
+import { approvalSettings } from "@/lib/payments/settings";
 
 export function paymentIdFrom(raw: string) {
  if (!/^pay_[A-Za-z0-9]{6,40}$/.test(raw)) throw new HttpError(404, "Payment request not found.");
@@ -19,7 +20,7 @@ export async function paymentDetail(request: Request, id: string, viewer: Paymen
  const events = found.events.map(e => ({ ...e, actor_name: actorName(e.actor, names) }));
  if (viewer.member) {
   const records = (await approvalRecords([id])).get(id) ?? [];
-  return { payment, events, handoff: await latestHandoff(id), approval: stateOf(payment, records) };
+  return { payment, events, handoff: await latestHandoff(id), approval: stateOf(payment, records, await approvalSettings()) };
  }
  return { payment: forRequester(payment), events: eventsForRequester(events, viewer.actor) };
 }

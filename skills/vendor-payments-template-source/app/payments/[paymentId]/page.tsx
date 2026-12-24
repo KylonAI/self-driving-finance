@@ -15,7 +15,7 @@ import {readApi} from "@/lib/vendor/client";
 import {useViewer} from "@/lib/payments/use-viewer";
 import {categories,categoryLabels,entities,entityLabels,fileUrl,instantLabel,longDate,memberUrl,messageUrl,money,paymentStatuses,refLabel,statusHelp,statusLabels,threadUrl,type Payment,type PaymentEvent,type Viewer} from "@/lib/payments/schema";
 import type {Handoff} from "@/lib/payments/handoff-rules";
-import {APPROVERS,type ApprovalState} from "@/lib/payments/approval-rules";
+import type {ApprovalState} from "@/lib/payments/approval-rules";
 import {DecisionButtons,approvalLine,canDecide} from "@/components/approval-controls";
 
 type Detail={payment:Payment;events:(PaymentEvent&{actor_name?:string|null})[];handoff?:Handoff|null;approval?:ApprovalState|null};
@@ -126,10 +126,11 @@ function InvoiceLinks({p,member}:{p:Payment;member:boolean}){
 function ApprovalPanel({payment,state,me,onSaved,onRefresh}:{payment:Payment;state:ApprovalState;me:Viewer|undefined;onSaved:(d:Detail)=>void;onRefresh:()=>void}){
  const retry=useMutation({mutationFn:()=>readApi<Detail>(`/api/payments/${encodeURIComponent(payment.id)}/approval-handoff`,{method:"POST"}),onSuccess:onSaved});
  const h=state.handoff;
- const who=(id:string)=>APPROVERS[id]??"someone";
+ const who=(id:string)=>state.names[id]??"someone";
+ const limit=money(String(state.two_approvals_from_usd),"USD");
  const counting=state.records.filter(r=>r.decision==="approve"&&state.approved_by.includes(r.approver_id));
  return <div className="approvalpanel">
-  <p><strong>{approvalLine(state)||"No approvals yet"}</strong>{state.needed===2?<span className="help"> · USD 1,000 or more needs two designated approvers</span>:<span className="help"> · under USD 1,000, one designated approver</span>}</p>
+  <p><strong>{approvalLine(state)||"No approvals yet"}</strong>{state.needed===2?<span className="help"> · {limit} or more needs two designated approvers</span>:<span className="help"> · under {limit}, one designated approver</span>}</p>
   {counting.length>0&&<ul className="approvals">{counting.map(r=><li key={r.id}>{who(r.approver_id)} approved {money(r.amount,r.currency)} to {r.payee} · {instantLabel(r.created_at)}</li>)}</ul>}
   {state.rejected&&payment.status!=="approved"&&<p className="help">Not approved by {who(state.rejected.approver_id)} on {instantLabel(state.rejected.created_at)}: {state.rejected.reason}</p>}
   {h&&<div className={h.handoff_state==="failed"?"callout":"handofline"}>

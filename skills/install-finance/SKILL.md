@@ -74,7 +74,7 @@ Send the **Design and Security Approval Card** from `references/interview-cards.
 
 ### 6. Deploy the Apps from template source
 
-1. Follow `skills/vendor-payments-template-source/SKILL.md` to create the **Vendor Payments** custom App in `#vendor-payment`, provision its empty Postgres database, configure all required env vars (including `NEXT_PUBLIC_BRAND_NAME`, and update `ONE_APPROVAL_UNDER_USD` in `lib/payments/approval-rules.ts` if the team chose a dual-approval threshold other than USD 1,000), push, and verify the preview. Share the draft link so the human owner publishes it (never auto-publish without confirmation).
+1. Follow `skills/vendor-payments-template-source/SKILL.md` to create the **Vendor Payments** custom App in `#vendor-payment`, provision its empty Postgres database, configure all required env vars (including `NEXT_PUBLIC_BRAND_NAME`; once the App is live, save the approvers and the dual-approval threshold with `PUT /api/settings/approval`), push, and verify the preview. Share the draft link so the human owner publishes it (never auto-publish without confirmation).
 2. If Creator Payments is in scope, follow `skills/creator-payments-template-source/SKILL.md` to create the **Creator Payments** custom App, provision its empty Postgres database, configure its env vars, push, and share the draft link for the owner to publish.
 3. Record both final App IDs and Room IDs.
 

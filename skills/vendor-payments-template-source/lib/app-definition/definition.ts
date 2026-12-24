@@ -6,8 +6,8 @@ export const appDefinition: AppDefinition = {
   "app": {
     "id": "replace_with_real_kylon_app_id",
     "name": "Vendor Payments",
-    "description": "Vendor Payments, visible to this workspace only. Anyone in the workspace can file a payment request, attach its invoice and follow their own requests; a request filed from outside the vendor-payment Room posts a note into that Room. vendor-payment Room members see and work every request, the vendor submission inbox and the vendor form. AP Agent checks requests and asks designated approvers to approve, on a card in the payment's thread or here in the Awaiting approval view (under USD 1,000 one of them, USD 1,000 or more both). An approval made here is recorded with the exact details approved and posted in the payment's thread as the approver's own message, which wakes the AP Agent to hand it to the Finance Agent. The App never sends money; The Finance Agent pays approved Airwallex payments and Airwallex receipts update the list. New live vendor submissions notify the designated AP reviewer with name and private link only.",
-    "version": "2.5.0",
+    "description": "Vendor Payments, visible to this workspace only. Anyone in the workspace can file a payment request, attach its invoice and follow their own requests; a request filed from outside the vendor-payment Room posts a note into that Room. vendor-payment Room members see and work every request, the vendor submission inbox and the vendor form. AP Agent checks requests and asks designated approvers to approve, on a card in the payment's thread or here in the Awaiting approval view (one of them below the team's limit, two from the limit up; USD 1,000 unless changed in Settings). An approval made here is recorded with the exact details approved and posted in the payment's thread as the approver's own message, which wakes the AP Agent to hand it to the Finance Agent. The App never sends money; The Finance Agent pays approved Airwallex payments and Airwallex receipts update the list. The Dashboard page sums up the same requests: paid by month, waiting for approval, top payees and possible duplicates. New live vendor submissions notify the designated AP reviewer with name and private link only.",
+    "version": "2.7.0",
     "baseUrl": "https://replace-with-real-kylon-app-url.invalid",
     "delegation": "live_human_turn"
   },
@@ -1566,6 +1566,214 @@ export const appDefinition: AppDefinition = {
           }
         }
       },
+      "/api/dashboard": {
+        "get": {
+          "summary": "Finance dashboard",
+          "description": "vendor-payment Room members only. Everything is read from the payment requests; there is no second copy. Returns months (the last 6 months, USD paid in each), waiting (how many requests await approval, their USD total and the 10 waiting longest), top_payees (the 5 paid most in the last 12 months), duplicates (pairs of requests with the same payee and invoice number, or the same payee and amount within 45 days when either has no invoice number; state is to_check, stopped = one of the two was closed without a payment, or paid_twice), stopped (how many were stopped), unconverted currencies left out of the USD figures, and rate_date and rate_source of the rates used. No writes.",
+          "responses": {
+            "200": {
+              "description": "months, waiting, top_payees, duplicates and totals.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Sign in to Kylon.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            "403": {
+              "description": "Restricted to vendor-payment Room members.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Storage or membership verification unavailable.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/settings/approval": {
+        "get": {
+          "summary": "Approval settings",
+          "description": "vendor-payment Room members only. Returns settings {configured, version, two_approvals_from_usd, approvers {user id: name}, ap_agent_id}, can_edit for this caller, and people (the Room's people, who can be approvers). configured=false means nobody can approve yet. No writes.",
+          "responses": {
+            "200": {
+              "description": "settings, can_edit and people.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Sign in to Kylon.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            "403": {
+              "description": "Restricted to vendor-payment Room members.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Storage or membership verification unavailable.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "put": {
+          "summary": "Save the approval settings",
+          "description": "Replaces who approves payments and the amount from which two approvals are needed. While configured=false the Room's Agent may save the first settings, exactly as a person answered them. After that only a current approver, signed in themselves, can change them; Agents, including an Agent acting for an approver, get 403 and should link the approver to /settings. Applies to every request still waiting for approval. Every version is kept.",
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "expected_version",
+                    "two_approvals_from_usd",
+                    "approver_ids"
+                  ],
+                  "properties": {
+                    "expected_version": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "settings.version from GET; 409 when it moved on."
+                    },
+                    "two_approvals_from_usd": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000000,
+                      "description": "Payments of this USD value or more need two approvers; below it, one. 0 means always two."
+                    },
+                    "approver_ids": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 20,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Workspace user ids of people in the vendor-payment Room."
+                    },
+                    "ap_agent_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The Room Agent that receives approvals; keep the current one by leaving it out."
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "The saved settings, like GET.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            "400": {
+              "description": "Invalid input.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Sign in to Kylon.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            "403": {
+              "description": "Not allowed to change the settings.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            "409": {
+              "description": "The settings changed since they were read; nothing was saved.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Storage or membership verification unavailable.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "/api/me": {
         "get": {
           "summary": "Who is calling",
@@ -1954,7 +2162,7 @@ export const appDefinition: AppDefinition = {
       "/api/payments/{paymentId}/approve": {
         "post": {
           "summary": "Approve a payment (designated approvers, in person)",
-          "description": "Only designated approvers, signed in themselves; Agents, including an Agent acting for them, get 403. The request must be awaiting_approval, have an amount and no linked transfer, and expected_updated_at must equal its updated_at as shown. Records the approval with the exact payee, amount, currency, paying_entity and rail. Under USD 1,000 (other currencies at a deliberately high USD rate; unknown currencies always need both) one approval completes it; USD 1,000 or more needs two designated approvers. The approval that completes it moves the request to approved and is posted in the payment's thread as the approver's own message, waking the AP Agent (production only; previews record it as suppressed and post nothing). The AP Agent then hands Airwallex payments to the Finance Agent. Returns the request like GET.",
+          "description": "Only designated approvers, signed in themselves; Agents, including an Agent acting for them, get 403. The request must be awaiting_approval, have an amount and no linked transfer, and expected_updated_at must equal its updated_at as shown. Records the approval with the exact payee, amount, currency, paying_entity and rail. Below two_approvals_from_usd in /api/settings/approval (other currencies at a deliberately high USD rate; unknown currencies always need two) one approval completes it; from that amount it needs two designated approvers. The approval that completes it moves the request to approved and is posted in the payment's thread as the approver's own message, waking the AP Agent (production only; previews record it as suppressed and post nothing). The AP Agent then hands Airwallex payments to the Finance Agent. Returns the request like GET.",
           "parameters": [
             {
               "in": "path",
