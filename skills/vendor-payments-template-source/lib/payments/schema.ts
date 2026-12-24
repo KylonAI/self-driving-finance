@@ -82,13 +82,15 @@ export function longDate(value:string|null) {
  if (!value) return "";
  return new Intl.DateTimeFormat("en-US",{year:"numeric",month:"short",day:"numeric",timeZone:"UTC"}).format(new Date(`${value}T12:00:00Z`));
 }
-export const WORKSPACE_ID = process.env.NEXT_PUBLIC_KYLON_WORKSPACE_ID || "__WORKSPACE_ID__";
-export const ROOM_ID = process.env.NEXT_PUBLIC_KYLON_ROOM_ID || "__VENDOR_PAYMENT_ROOM_ID__";
-export function kylonUrl(path:string) {
+// Where the App lives. The server answers this on every request (/api/me): a prebuilt release is
+// installed into many Rooms, so the ids can never be fixed when the App is built.
+export interface Place {workspace_id:string; room_id:string}
+export type KylonHref = (place:Place) => string;
+function kylonUrl(path:string) {
  const product = process.env.NEXT_PUBLIC_KYLON_PRODUCT_APP_URL ?? "https://app.kylon.io";
  return new URL(path, product).href;
 }
-export const threadUrl = (root:string) => kylonUrl(`/workspaces/${WORKSPACE_ID}/rooms/${ROOM_ID}/threads/${encodeURIComponent(root)}`);
-export const fileUrl = (fileId:string) => kylonUrl(`/preview/workspaces/${WORKSPACE_ID}/files/${encodeURIComponent(fileId)}?room=${ROOM_ID}`);
-export const messageUrl = (messageId:string, root:string) => kylonUrl(`/workspaces/${WORKSPACE_ID}/rooms/${ROOM_ID}/message/${encodeURIComponent(messageId)}?root=${encodeURIComponent(root)}`);
-export const memberUrl = (userId:string) => kylonUrl(`/workspaces/${WORKSPACE_ID}/members/${encodeURIComponent(userId)}`);
+export const threadUrl = (root:string):KylonHref => at => kylonUrl(`/workspaces/${at.workspace_id}/rooms/${at.room_id}/threads/${encodeURIComponent(root)}`);
+export const fileUrl = (fileId:string):KylonHref => at => kylonUrl(`/preview/workspaces/${at.workspace_id}/files/${encodeURIComponent(fileId)}?room=${at.room_id}`);
+export const messageUrl = (messageId:string, root:string):KylonHref => at => kylonUrl(`/workspaces/${at.workspace_id}/rooms/${at.room_id}/message/${encodeURIComponent(messageId)}?root=${encodeURIComponent(root)}`);
+export const memberUrl = (userId:string):KylonHref => at => kylonUrl(`/workspaces/${at.workspace_id}/members/${encodeURIComponent(userId)}`);

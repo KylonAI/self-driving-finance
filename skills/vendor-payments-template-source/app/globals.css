@@ -476,3 +476,16 @@ a.person:hover {text-decoration:underline}
 .via .person {color:inherit;font-weight:400}
 .filters {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .filters select.control {height:36px;font-size:14px;padding:6px 10px;width:auto;max-width:160px}
+.monthbars {display:flex;gap:16px;align-items:flex-end;list-style:none;margin:16px 0 0;padding:0}
+.monthbars li {flex:1;min-width:0;display:grid;gap:6px;justify-items:center;font-size:13px;text-align:center}
+.monthbars i {display:block;width:100%;max-width:72px;background:var(--ky-color-text-primary);border-radius:4px 4px 0 0}
+.monthbars b {font-weight:600;font-variant-numeric:tabular-nums}
+.monthbars span {color:var(--ky-color-text-secondary)}
+.dashgrid {display:grid;grid-template-columns:1fr 1fr;gap:0 48px}
+.dashlist {list-style:none;margin:8px 0 12px;padding:0;font-size:14px}
+.dashlist li {display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:10px 0;border-top:1px solid var(--ky-color-border-hairline)}
+.dashlist li > span {min-width:0;overflow-wrap:anywhere}
+.dashlist a {color:var(--ky-color-text-primary);font-weight:600}
+.dashlist small {display:block;font-size:13px;color:var(--ky-color-text-secondary)}
+.dashlist b {font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:720px){.dashgrid{grid-template-columns:1fr}.monthbars{gap:6px}.monthbars li{font-size:11px}}
