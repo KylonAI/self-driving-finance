@@ -50,6 +50,14 @@ For teams already on Kylon, or who want to drive setup from Claude Code or Codex
    - **Build and Rehearse Workflows**: creates each Automation from `code/automations/`, runs every one in `DRY_RUN=1` first so you inspect zero-write logs (counts only, no payee data), and switches to `DRY_RUN=0` only after your sign-off.
    - **Go live**: after a full sandbox rehearsal, a finance owner confirms the scoped API key and the bank-side approval workflow on the **Bank Approval card**, then approves a separate **Go-Live card**. Only then is the live bank account connected.
 
+**Using Claude Code or Codex?** Install the Skills with one command:
+
+```bash
+npx skills add KylonAI/self-driving-finance
+```
+
+Your agent also needs a Kylon workspace to build in. If it isn't connected to one yet, tell it: "Read https://kylon.io/SKILL.md and connect me to Kylon."
+
 Prefer to wire it by hand in Kylon? See [docs/manual-setup.md](docs/manual-setup.md).
 
 ### Option 3: Build it without Kylon
